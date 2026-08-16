@@ -9,8 +9,11 @@ const fs = require('fs');
 const expressApp = express();
 const server = http.createServer(expressApp);
 const stateFile = path.join(__dirname, 'lastState.json');
+const programFile = path.join(__dirname, 'program.json');
 let lastState = null;
+let programData = { days: [], activeSessionId: null };
 let stateSaveTimer = null;
+let programSaveTimer = null;
 
 function loadLastState() {
     try {
@@ -35,6 +38,30 @@ function saveLastState(data) {
 
 loadLastState();
 
+function loadProgram() {
+    try {
+        if (fs.existsSync(programFile)) {
+            programData = JSON.parse(fs.readFileSync(programFile, 'utf8'));
+            if (!programData.days) programData.days = [];
+        }
+    } catch (err) {
+        console.error('Program okunamadı:', err.message);
+        programData = { days: [], activeSessionId: null };
+    }
+}
+
+function saveProgram(data) {
+    programData = data;
+    clearTimeout(programSaveTimer);
+    programSaveTimer = setTimeout(() => {
+        fs.writeFile(programFile, JSON.stringify(programData), 'utf8', (err) => {
+            if (err) console.error('Program kaydedilemedi:', err.message);
+        });
+    }, 200);
+}
+
+loadProgram();
+
 // Limitleri artır
 const io = socketIo(server, {
     maxHttpBufferSize: 1e8 // 100 MB
@@ -49,6 +76,7 @@ io.on('connection', (socket) => {
         socket.emit('state-load', lastState);
         socket.emit('update-display', lastState);
     }
+    socket.emit('program-load', programData);
 
     // Ekran Güncellemeleri
     socket.on('update-display', (data) => {
@@ -58,7 +86,13 @@ io.on('connection', (socket) => {
 
     // Sayaç Sinyalleri (Timer)
     socket.on('timer-update', (data) => {
-        io.emit('timer-update', data); // Tüm ekranlara saati gönder
+        io.emit('timer-update', data);
+    });
+
+    // Program kaydet/yükle
+    socket.on('program-save', (data) => {
+        saveProgram(data);
+        io.emit('program-load', programData);
     });
 });
 

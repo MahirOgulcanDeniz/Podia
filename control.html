@@ -122,6 +122,117 @@
         .btn-design-open:hover { background: #9b59b6; }
         .btn-links { flex: 1; background: #7f8c8d; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
         .btn-links:hover { background: #95a5a6; }
+        .btn-program { flex: 1; background: #e67e22; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-program:hover { background: #d35400; }
+
+        /* --- SÜRÜKLENEBİLİR POPUP --- */
+        .floating-popup {
+            position: fixed; display: none; flex-direction: column;
+            background: var(--card-bg); border: 2px solid var(--border-color);
+            border-radius: 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            z-index: 5000; overflow: hidden;
+            max-height: calc(100vh - 40px);
+        }
+        .floating-popup.visible { display: flex; }
+        .popup-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 14px; background: #2c3e50; color: #ffffff;
+            cursor: move; user-select: none; flex-shrink: 0;
+            font-size: 13px; font-weight: bold;
+        }
+        #popupDesign .popup-header { background: #7d3c98; }
+        #popupProgram .popup-header { background: #d35400; }
+        #popupLinks .popup-header { background: #566573; }
+        .popup-header .popup-close {
+            background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.4);
+            color: #ffffff; width: 26px; height: 26px; border-radius: 4px;
+            cursor: pointer; font-size: 15px; line-height: 1; flex-shrink: 0;
+            font-weight: bold;
+        }
+        .popup-header .popup-close:hover { background: rgba(0,0,0,0.4); border-color: #ffffff; }
+        .popup-body {
+            padding: 16px; overflow-y: auto; flex: 1;
+            text-align: left;
+        }
+        .popup-body::-webkit-scrollbar { width: 5px; }
+        .popup-body::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+
+        #popupDesign { width: min(520px, calc(100vw - 40px)); left: 80px; top: 60px; }
+        #popupLinks { width: min(480px, calc(100vw - 40px)); left: 120px; top: 100px; }
+        #popupProgram { width: min(720px, calc(100vw - 40px)); left: 160px; top: 40px; height: min(580px, calc(100vh - 60px)); }
+
+        .link-row { background: var(--bg-color); padding: 10px; margin: 8px 0; border-radius: 6px; display: flex; justify-content: space-between; font-family: monospace; font-size: 12px; border: 1px solid var(--border-color); gap: 8px; word-break: break-all; }
+
+        /* --- OTURUM HIZLI GEÇİŞ --- */
+        .session-bar {
+            display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+            padding: 8px; background: rgba(0,0,0,0.04); border-radius: 6px;
+            border: 1px solid var(--border-color); flex-wrap: wrap;
+        }
+        .session-bar label { font-size: 9px; font-weight: bold; opacity: 0.7; white-space: nowrap; }
+        .session-bar select { flex: 1; min-width: 120px; padding: 6px; font-size: 11px; }
+        .btn-session-nav, .btn-session-apply {
+            border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer;
+            font-size: 11px; font-weight: bold; color: white;
+        }
+        .btn-session-nav { background: #555; }
+        .btn-session-nav:hover { background: #666; }
+        .btn-session-apply { background: #e67e22; }
+        .btn-session-apply:hover { background: #d35400; }
+
+        /* --- PROGRAM POPUP --- */
+        .program-layout { display: flex; gap: 12px; height: 100%; min-height: 380px; }
+        .program-dates {
+            width: 130px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px;
+            overflow-y: auto; max-height: 420px;
+        }
+        .program-date-btn {
+            padding: 8px 6px; border: 1px solid var(--border-color); border-radius: 5px;
+            background: var(--input-bg); color: var(--text-color); cursor: pointer;
+            font-size: 11px; font-weight: 600; text-align: center;
+        }
+        .program-date-btn.active { background: #e67e22; color: white; border-color: #e67e22; }
+        .program-date-btn:hover:not(.active) { border-color: #e67e22; }
+        .program-main { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .program-add-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .program-add-row input[type="date"] { padding: 5px; font-size: 11px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color); }
+        .btn-prog-sm {
+            padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer;
+            font-size: 10px; font-weight: bold; color: white;
+        }
+        .btn-prog-add { background: #2ecc71; }
+        .btn-prog-add:hover { background: #27ae60; }
+        .btn-prog-del { background: #c0392b; }
+        .btn-prog-del:hover { background: #e74c3c; }
+        .session-list { flex: 1; overflow-y: auto; max-height: 160px; border: 1px solid var(--border-color); border-radius: 6px; }
+        .session-item {
+            display: flex; align-items: center; gap: 6px; padding: 7px 8px;
+            border-bottom: 1px solid var(--border-color); cursor: pointer; font-size: 11px;
+        }
+        .session-item:last-child { border-bottom: none; }
+        .session-item:hover { background: rgba(0,0,0,0.04); }
+        .session-item.active { background: rgba(230,126,34,0.15); border-left: 3px solid #e67e22; }
+        .session-item.live { border-left: 3px solid #2ecc71; }
+        .session-item-time { font-weight: bold; color: #3498db; white-space: nowrap; font-size: 10px; }
+        .session-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .session-item-apply {
+            background: #2ecc71; color: white; border: none; padding: 3px 8px;
+            border-radius: 3px; cursor: pointer; font-size: 9px; font-weight: bold; flex-shrink: 0;
+        }
+        .session-item-apply:hover { background: #27ae60; }
+        .session-form { border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; }
+        .session-form h4 { margin: 0 0 8px 0; font-size: 11px; color: var(--accent); }
+        .session-meta-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+        .session-meta-row input { flex: 1; min-width: 80px; padding: 5px; font-size: 11px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color); }
+        .program-names-grid { display: flex; gap: 10px; }
+        .program-names-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .program-names-col .input-group { margin-bottom: 0; }
+        .program-form-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+        .btn-prog-save { background: #3498db; }
+        .btn-prog-save:hover { background: #2980b9; }
+        .btn-prog-apply { background: #e67e22; }
+        .btn-prog-apply:hover { background: #d35400; }
+        .program-empty { text-align: center; color: #888; font-size: 12px; padding: 20px; }
 
         .timer-panel { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
         .timer-preview {
@@ -194,12 +305,6 @@
         input:checked + .slider:before { transform: translateX(22px); content: "🌙"; background-color: #f1c40f; }
         .theme-switch input { display: none; }
 
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: none; justify-content: center; align-items: center; }
-        .modal { background: var(--card-bg); padding: 25px; border-radius: 8px; width: 500px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-        .design-modal { width: min(640px, calc(100vw - 40px)); text-align: left; }
-        .design-modal .btn-centered { width: 100%; }
-        .link-row { background: var(--bg-color); padding: 10px; margin: 8px 0; border-radius: 6px; display: flex; justify-content: space-between; font-family: monospace; font-size: 12px; border: 1px solid var(--border-color); }
-        
         .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: #2ecc71; color: white; padding: 10px 30px; border-radius: 50px; font-weight: bold; display: none; z-index: 10000; box-shadow: 0 5px 20px rgba(0,0,0,0.4); }
     </style>
 </head>
@@ -214,18 +319,22 @@
         </label>
     </div>
 
-    <div class="modal-overlay" id="linkModal">
-        <div class="modal">
-            <h2 style="color:var(--accent); margin-top:0; font-size:16px;">🔗 BAĞLANTILAR</h2>
+    <div class="floating-popup" id="popupLinks">
+        <div class="popup-header" data-drag="popupLinks">
+            <span>🔗 BAĞLANTILAR</span>
+            <button class="popup-close" onclick="hidePopup('popupLinks')">✕</button>
+        </div>
+        <div class="popup-body">
             <div id="linkList"></div>
-            <button onclick="document.getElementById('linkModal').style.display='none'" style="margin-top:15px; padding:8px 25px; cursor:pointer; background:#555; color:white; border:none; border-radius:4px;">Kapat</button>
         </div>
     </div>
 
-    <div class="modal-overlay" id="designModal">
-        <div class="modal design-modal">
-            <h3 style="display:flex; justify-content:space-between; align-items:center;">🎨 Tasarım <span id="targetLabel" style="background:#555; color:white; padding:2px 5px; border-radius:3px; font-size:10px;">TÜMÜ</span></h3>
-            
+    <div class="floating-popup" id="popupDesign">
+        <div class="popup-header" data-drag="popupDesign">
+            <span>🎨 Tasarım <span id="targetLabel" style="background:rgba(255,255,255,0.25); padding:2px 6px; border-radius:3px; font-size:10px; margin-left:6px;">TÜMÜ</span></span>
+            <button class="popup-close" onclick="hidePopup('popupDesign')">✕</button>
+        </div>
+        <div class="popup-body">
             <div class="design-grid">
                 <div class="d-item" style="grid-column:span 2">
                     <div style="display:flex; justify-content:space-between;">
@@ -234,7 +343,6 @@
                     </div>
                     <input type="range" id="fontSize" min="10" max="300" oninput="updateDesignOnly()">
                 </div>
-
                 <div class="d-item" style="grid-column:span 2">
                     <div style="display:flex; justify-content:space-between;">
                         <label>Konum (Y)</label>
@@ -242,7 +350,6 @@
                     </div>
                     <input type="range" id="posY" min="-500" max="500" oninput="updateDesignOnly()">
                 </div>
-                
                 <div class="d-item">
                     <label>Font</label>
                     <select id="fontFamily" onchange="updateDesignOnly()">
@@ -284,22 +391,84 @@
                     </select>
                 </div>
             </div>
-            
             <div style="display:flex; gap:5px; margin-top:8px;">
                 <button class="btn-bg-select" onclick="document.getElementById('bgInput').click()">🖼️ Arkaplan</button>
                 <input type="file" id="bgInput" accept="image/*" style="display:none" onchange="uploadBg()">
                 <button class="btn-bg-delete" onclick="clearBg()">🗑️ Sil</button>
             </div>
-            
             <button class="btn-centered btn-clear-text" onclick="clearCurrentText()">🔲 YAZIYI SİL (BOŞA AL)</button>
             <button class="btn-centered btn-push-all" onclick="pushAll()">🔴 HEPSİNİ GÖNDER</button>
-            <button onclick="hideDesign()" style="margin-top:8px; padding:8px 25px; cursor:pointer; background:#555; color:white; border:none; border-radius:4px; width:100%;">Kapat</button>
+        </div>
+    </div>
+
+    <div class="floating-popup" id="popupProgram">
+        <div class="popup-header" data-drag="popupProgram">
+            <span>📅 BİLİMSEL PROGRAM</span>
+            <button class="popup-close" onclick="hidePopup('popupProgram')">✕</button>
+        </div>
+        <div class="popup-body">
+            <div class="program-add-row">
+                <input type="date" id="newDateInput">
+                <button class="btn-prog-sm btn-prog-add" onclick="addProgramDay()">+ Gün Ekle</button>
+                <button class="btn-prog-sm btn-prog-del" onclick="deleteSelectedDay()">Günü Sil</button>
+            </div>
+            <div class="program-layout" style="margin-top:10px;">
+                <div class="program-dates" id="programDatesList"></div>
+                <div class="program-main">
+                    <div class="program-add-row">
+                        <button class="btn-prog-sm btn-prog-add" onclick="addSession()">+ Oturum Ekle</button>
+                        <button class="btn-prog-sm btn-prog-del" onclick="deleteSelectedSession()">Oturumu Sil</button>
+                    </div>
+                    <div class="session-list" id="sessionList"></div>
+                    <div class="session-form" id="sessionForm" style="display:none;">
+                        <h4 id="sessionFormTitle">Oturum Düzenle</h4>
+                        <div class="session-meta-row">
+                            <input type="text" id="sessTitle" placeholder="Oturum adı">
+                            <input type="time" id="sessStart" value="09:00">
+                            <input type="time" id="sessEnd" value="10:00">
+                        </div>
+                        <div class="program-names-grid">
+                            <div class="program-names-col">
+                                <div class="input-group podium-group">
+                                    <span class="input-label">KÜRSÜ 1</span>
+                                    <input type="text" id="prog_pName" placeholder="İsim">
+                                </div>
+                                <div class="input-group"><span class="input-label">HEAD 1</span><input type="text" id="prog_hN1"></div>
+                                <div class="input-group"><span class="input-label">HEAD 2</span><input type="text" id="prog_hN2"></div>
+                                <div class="input-group"><span class="input-label">HEAD 3</span><input type="text" id="prog_hN3"></div>
+                            </div>
+                            <div class="program-names-col">
+                                <div class="input-group podium-group">
+                                    <span class="input-label">KÜRSÜ 2</span>
+                                    <input type="text" id="prog_pName2" placeholder="İsim">
+                                </div>
+                                <div class="input-group"><span class="input-label">HEAD 4</span><input type="text" id="prog_hN4"></div>
+                                <div class="input-group"><span class="input-label">HEAD 5</span><input type="text" id="prog_hN5"></div>
+                                <div class="input-group"><span class="input-label">HEAD 6</span><input type="text" id="prog_hN6"></div>
+                            </div>
+                        </div>
+                        <div class="program-form-actions">
+                            <button class="btn-prog-sm btn-prog-save" onclick="saveSessionForm()">💾 Kaydet</button>
+                            <button class="btn-prog-sm btn-prog-apply" onclick="applySelectedSession()">▶ Ekrana Gönder</button>
+                        </div>
+                    </div>
+                    <div class="program-empty" id="programEmpty">Sol taraftan bir tarih seçin veya yeni gün ekleyin.</div>
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="top-section">
         <div class="column col-inputs">
             <h3>📝 İçerik Yönetimi</h3>
+
+            <div class="session-bar">
+                <label>OTURUM:</label>
+                <select id="sessionSelect" onchange="onSessionSelectChange()"></select>
+                <button class="btn-session-nav" onclick="navigateSession(-1)" title="Önceki">◀</button>
+                <button class="btn-session-nav" onclick="navigateSession(1)" title="Sonraki">▶</button>
+                <button class="btn-session-apply" onclick="applyFromBar()">UYGULA</button>
+            </div>
             
             <div style="display:flex; gap:15px;">
                 
@@ -347,6 +516,7 @@
 
             <div class="bottom-actions">
                 <button class="btn-design-open" onclick="showDesign()">🎨 TASARIM</button>
+                <button class="btn-program" onclick="showProgram()">📅 PROGRAM</button>
                 <button class="btn-links" onclick="showLinks()">🔗 LİNKLER</button>
             </div>
         </div>
@@ -411,17 +581,365 @@
         let stateLoaded = false;
         const screenKeys = ['podium', 'podium2', 'head1', 'head2', 'head3', 'head4', 'head5', 'head6'];
 
-        function openTimerWindow() {
-            ipcRenderer.send('open-timer-window');
+        let programData = { days: [], activeSessionId: null };
+        let selectedDayId = null;
+        let selectedSessionId = null;
+        let popupZIndex = 5000;
+
+        function emptySessionContent() {
+            return {
+                pName: "", pName2: "", pTitle: "", pTitle2: "",
+                heads: Array.from({ length: 6 }, () => ({ name: "", title: "" }))
+            };
+        }
+
+        function genId(prefix) {
+            return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        function formatDateTR(isoDate) {
+            const [y, m, d] = isoDate.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        // --- POPUP SİSTEMİ ---
+        function initPopups() {
+            document.querySelectorAll('.popup-header[data-drag]').forEach(header => {
+                const popupId = header.getAttribute('data-drag');
+                const popup = document.getElementById(popupId);
+                if (!popup) return;
+                let dragging = false, offsetX = 0, offsetY = 0;
+                header.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('popup-close')) return;
+                    bringPopupToFront(popup);
+                    dragging = true;
+                    const rect = popup.getBoundingClientRect();
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                    e.preventDefault();
+                });
+                document.addEventListener('mousemove', (e) => {
+                    if (!dragging) return;
+                    popup.style.left = Math.max(0, e.clientX - offsetX) + 'px';
+                    popup.style.top = Math.max(0, e.clientY - offsetY) + 'px';
+                });
+                document.addEventListener('mouseup', () => { dragging = false; });
+            });
+        }
+
+        function bringPopupToFront(popup) {
+            popupZIndex++;
+            popup.style.zIndex = popupZIndex;
+        }
+
+        function showPopup(id) {
+            const popup = document.getElementById(id);
+            popup.classList.add('visible');
+            bringPopupToFront(popup);
+        }
+
+        function hidePopup(id) {
+            document.getElementById(id).classList.remove('visible');
+        }
+
+        function togglePopup(id) {
+            const popup = document.getElementById(id);
+            if (popup.classList.contains('visible')) hidePopup(id);
+            else showPopup(id);
         }
 
         function showDesign() {
-            document.getElementById('designModal').style.display = 'flex';
-            if(selectedTarget !== 'all') selectTarget(selectedTarget);
+            showPopup('popupDesign');
+            if (selectedTarget !== 'all') selectTarget(selectedTarget);
         }
 
-        function hideDesign() {
-            document.getElementById('designModal').style.display = 'none';
+        function showLinks() {
+            const ip = getIP(), p = 3000, b = `http://${ip}:${p}`;
+            let h = `<div class="link-row"><span>🎙️ KÜRSÜ 1:</span><b>${b}/podium.html?id=1</b></div>`;
+            h += `<div class="link-row"><span>🎙️ KÜRSÜ 2:</span><b>${b}/podium.html?id=2</b></div>`;
+            for (let i = 1; i <= 6; i++) h += `<div class="link-row"><span>🖥️ HEAD ${i}:</span><span>${b}/head.html?id=${i}</span></div>`;
+            h += `<div class="link-row" style="border:2px solid #3498db;"><span>⏱️ SAYAÇ:</span><b>${b}/timer.html</b></div>`;
+            document.getElementById('linkList').innerHTML = h;
+            showPopup('popupLinks');
+        }
+
+        function showProgram() {
+            renderProgramUI();
+            showPopup('popupProgram');
+        }
+
+        // --- PROGRAM YÖNETİMİ ---
+        function persistProgram() {
+            socket.emit('program-save', programData);
+        }
+
+        function getDayById(id) {
+            return programData.days.find(d => d.id === id);
+        }
+
+        function getSessionById(sessionId) {
+            for (const day of programData.days) {
+                const sess = day.sessions.find(s => s.id === sessionId);
+                if (sess) return { day, session: sess };
+            }
+            return null;
+        }
+
+        function getAllSessionsFlat() {
+            const list = [];
+            const sortedDays = [...programData.days].sort((a, b) => a.date.localeCompare(b.date));
+            for (const day of sortedDays) {
+                const sortedSessions = [...day.sessions].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+                for (const session of sortedSessions) {
+                    list.push({ day, session });
+                }
+            }
+            return list;
+        }
+
+        function renderProgramUI() {
+            const datesEl = document.getElementById('programDatesList');
+            const sortedDays = [...programData.days].sort((a, b) => a.date.localeCompare(b.date));
+
+            if (sortedDays.length === 0) {
+                datesEl.innerHTML = '<div class="program-empty" style="padding:8px;">Henüz gün yok</div>';
+                selectedDayId = null;
+                selectedSessionId = null;
+                document.getElementById('sessionList').innerHTML = '';
+                document.getElementById('sessionForm').style.display = 'none';
+                document.getElementById('programEmpty').style.display = 'block';
+                return;
+            }
+
+            if (!selectedDayId || !getDayById(selectedDayId)) {
+                selectedDayId = sortedDays[0].id;
+            }
+
+            datesEl.innerHTML = sortedDays.map(day =>
+                `<button class="program-date-btn ${day.id === selectedDayId ? 'active' : ''}" onclick="selectProgramDay('${day.id}')">${formatDateTR(day.date)}</button>`
+            ).join('');
+
+            renderSessionList();
+            updateSessionSelect();
+        }
+
+        function selectProgramDay(dayId) {
+            selectedDayId = dayId;
+            selectedSessionId = null;
+            renderProgramUI();
+        }
+
+        function renderSessionList() {
+            const day = getDayById(selectedDayId);
+            const listEl = document.getElementById('sessionList');
+            const formEl = document.getElementById('sessionForm');
+            const emptyEl = document.getElementById('programEmpty');
+
+            if (!day) return;
+
+            emptyEl.style.display = 'none';
+
+            if (day.sessions.length === 0) {
+                listEl.innerHTML = '<div class="program-empty">Bu güne oturum ekleyin.</div>';
+                formEl.style.display = 'none';
+                return;
+            }
+
+            const sorted = [...day.sessions].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+            listEl.innerHTML = sorted.map(sess => {
+                const isActive = sess.id === selectedSessionId;
+                const isLive = sess.id === programData.activeSessionId;
+                return `<div class="session-item ${isActive ? 'active' : ''} ${isLive ? 'live' : ''}" onclick="selectSession('${sess.id}')">
+                    <span class="session-item-time">${sess.startTime || '--:--'}</span>
+                    <span class="session-item-title">${sess.title || 'İsimsiz Oturum'}${isLive ? ' ●' : ''}</span>
+                    <button class="session-item-apply" onclick="event.stopPropagation(); applySession('${sess.id}')">▶</button>
+                </div>`;
+            }).join('');
+
+            if (selectedSessionId) {
+                loadSessionForm(selectedSessionId);
+                formEl.style.display = 'block';
+            } else {
+                formEl.style.display = 'none';
+            }
+        }
+
+        function selectSession(sessionId) {
+            saveSessionForm(true);
+            selectedSessionId = sessionId;
+            renderSessionList();
+        }
+
+        function loadSessionForm(sessionId) {
+            const found = getSessionById(sessionId);
+            if (!found) return;
+            const { session } = found;
+            const c = session.content || emptySessionContent();
+            document.getElementById('sessionFormTitle').innerText = session.title || 'Oturum Düzenle';
+            document.getElementById('sessTitle').value = session.title || '';
+            document.getElementById('sessStart').value = session.startTime || '09:00';
+            document.getElementById('sessEnd').value = session.endTime || '10:00';
+            document.getElementById('prog_pName').value = c.pName || '';
+            document.getElementById('prog_pName2').value = c.pName2 || '';
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`prog_hN${i}`).value = c.heads?.[i - 1]?.name || '';
+            }
+        }
+
+        function saveSessionForm(silent) {
+            if (!selectedSessionId) return;
+            const found = getSessionById(selectedSessionId);
+            if (!found) return;
+            const { session } = found;
+            session.title = document.getElementById('sessTitle').value;
+            session.startTime = document.getElementById('sessStart').value;
+            session.endTime = document.getElementById('sessEnd').value;
+            session.content = {
+                pName: document.getElementById('prog_pName').value,
+                pName2: document.getElementById('prog_pName2').value,
+                pTitle: session.content?.pTitle || '',
+                pTitle2: session.content?.pTitle2 || '',
+                heads: Array.from({ length: 6 }, (_, i) => ({
+                    name: document.getElementById(`prog_hN${i + 1}`).value,
+                    title: session.content?.heads?.[i]?.title || ''
+                }))
+            };
+            persistProgram();
+            renderSessionList();
+            updateSessionSelect();
+            if (!silent) showToast('OTURUM KAYDEDİLDİ');
+        }
+
+        function addProgramDay() {
+            const dateInput = document.getElementById('newDateInput');
+            const date = dateInput.value;
+            if (!date) { showToast('TARİH SEÇİN'); return; }
+            if (programData.days.some(d => d.date === date)) { showToast('BU TARİH ZATEN VAR'); return; }
+            const day = { id: genId('day'), date, sessions: [] };
+            programData.days.push(day);
+            selectedDayId = day.id;
+            selectedSessionId = null;
+            persistProgram();
+            renderProgramUI();
+            showToast(formatDateTR(date) + ' EKLENDİ');
+        }
+
+        function deleteSelectedDay() {
+            if (!selectedDayId) return;
+            if (!confirm('Bu günü ve tüm oturumlarını silmek istiyor musunuz?')) return;
+            programData.days = programData.days.filter(d => d.id !== selectedDayId);
+            if (programData.activeSessionId) {
+                const still = getSessionById(programData.activeSessionId);
+                if (!still) programData.activeSessionId = null;
+            }
+            selectedDayId = programData.days.length ? programData.days[0].id : null;
+            selectedSessionId = null;
+            persistProgram();
+            renderProgramUI();
+            updateSessionSelect();
+        }
+
+        function addSession() {
+            if (!selectedDayId) { showToast('ÖNCE GÜN SEÇİN'); return; }
+            const day = getDayById(selectedDayId);
+            const session = {
+                id: genId('sess'),
+                title: 'Yeni Oturum',
+                startTime: '09:00',
+                endTime: '10:00',
+                content: emptySessionContent()
+            };
+            day.sessions.push(session);
+            selectedSessionId = session.id;
+            persistProgram();
+            renderSessionList();
+            updateSessionSelect();
+        }
+
+        function deleteSelectedSession() {
+            if (!selectedSessionId || !selectedDayId) return;
+            if (!confirm('Bu oturumu silmek istiyor musunuz?')) return;
+            const day = getDayById(selectedDayId);
+            day.sessions = day.sessions.filter(s => s.id !== selectedSessionId);
+            if (programData.activeSessionId === selectedSessionId) programData.activeSessionId = null;
+            selectedSessionId = null;
+            persistProgram();
+            renderSessionList();
+            updateSessionSelect();
+        }
+
+        function applySession(sessionId) {
+            saveSessionForm(true);
+            const found = getSessionById(sessionId);
+            if (!found) return;
+            const c = found.session.content || emptySessionContent();
+            document.getElementById('pName').value = c.pName || '';
+            document.getElementById('pName2').value = c.pName2 || '';
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`hN${i}`).value = c.heads?.[i - 1]?.name || '';
+            }
+            liveData.pTitle = c.pTitle || '';
+            liveData.pTitle2 = c.pTitle2 || '';
+            syncLiveDataFromInputs();
+            socket.emit('update-display', liveData);
+            programData.activeSessionId = sessionId;
+            persistProgram();
+            autoSave();
+            renderPreview();
+            updateSessionSelect();
+            renderSessionList();
+            showToast('OTURUM UYGULANDI');
+        }
+
+        function applySelectedSession() {
+            if (!selectedSessionId) return;
+            saveSessionForm(true);
+            applySession(selectedSessionId);
+        }
+
+        function updateSessionSelect() {
+            const sel = document.getElementById('sessionSelect');
+            const flat = getAllSessionsFlat();
+            if (flat.length === 0) {
+                sel.innerHTML = '<option value="">— Program yok —</option>';
+                return;
+            }
+            sel.innerHTML = flat.map(({ day, session }) => {
+                const label = `${formatDateTR(day.date)} ${session.startTime || ''} — ${session.title || 'Oturum'}`;
+                const live = session.id === programData.activeSessionId ? ' ● CANLI' : '';
+                return `<option value="${session.id}" ${session.id === programData.activeSessionId ? 'selected' : ''}>${label}${live}</option>`;
+            }).join('');
+            if (programData.activeSessionId) sel.value = programData.activeSessionId;
+        }
+
+        function onSessionSelectChange() {
+            /* sadece seçim; uygulama UYGULA ile */
+        }
+
+        function navigateSession(dir) {
+            const flat = getAllSessionsFlat();
+            if (flat.length === 0) return;
+            let idx = flat.findIndex(x => x.session.id === (document.getElementById('sessionSelect').value || programData.activeSessionId));
+            if (idx < 0) idx = 0;
+            idx = (idx + dir + flat.length) % flat.length;
+            document.getElementById('sessionSelect').value = flat[idx].session.id;
+        }
+
+        function applyFromBar() {
+            const id = document.getElementById('sessionSelect').value;
+            if (!id) { showToast('OTURUM SEÇİN'); return; }
+            applySession(id);
+        }
+
+        socket.on('program-load', (data) => {
+            programData = data || { days: [], activeSessionId: null };
+            if (!programData.days) programData.days = [];
+            updateSessionSelect();
+            if (document.getElementById('popupProgram').classList.contains('visible')) renderProgramUI();
+        });
+
+        function openTimerWindow() {
+            ipcRenderer.send('open-timer-window');
         }
 
         socket.on('state-load', (data) => {
@@ -431,8 +949,12 @@
 
         window.onload = () => {
             if(localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); document.getElementById('themeToggle').checked = true; }
+            initPopups();
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('newDateInput').value = today;
             if(!stateLoaded) loadInputs();
             syncLiveDataFromInputs(); renderPreview();
+            updateSessionSelect();
         };
         function toggleTheme() { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); }
         let timerInterval;
@@ -600,13 +1122,6 @@
         function showToast(msg){const t=document.getElementById('saveToast');t.innerText="✅ "+msg;t.style.display='block';setTimeout(()=>t.style.display='none',1500);}
         
         function getIP() { const i = os.networkInterfaces(); for(const k in i) for(const x of i[k]) if(x.family==='IPv4' && !x.internal) return x.address; return 'localhost'; }
-        function showLinks() { 
-            const ip = getIP(), p = 3000, b = `http://${ip}:${p}`; 
-            let h = `<div class="link-row"><span>🎙️ KÜRSÜ 1:</span><b>${b}/podium.html?id=1</b></div><div class="link-row"><span>🎙️ KÜRSÜ 2:</span><b>${b}/podium.html?id=2</b></div>`; 
-            for(let i=1; i<=6; i++) h += `<div class="link-row"><span>🖥️ HEAD ${i}:</span><span>${b}/head.html?id=${i}</span></div>`; 
-            h += `<div class="link-row" style="border: 2px solid #3498db;"><span>⏱️ SAYAÇ EKRANI:</span><b>${b}/timer.html</b></div>`;
-            document.getElementById('linkList').innerHTML = h; document.getElementById('linkModal').style.display = 'flex'; 
-        }
     </script>
 </body>
 </html>
