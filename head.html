@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>HEAD EKRANI</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#000;background-size:100% 100%;color:white;overflow:hidden;font-family:'Segoe UI',sans-serif;}
+        .content{padding:20px;text-align:center;width:90%;}
+        
+        /* --- YENİ EKLENEN: SAYAÇ KATMANI --- */
+        #timer-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); /* Arkadaki yazıyı kapatması için koyu zemin */
+            display: none; /* Başlangıçta gizli */
+            justify-content: center; align-items: center;
+            z-index: 9999;
+        }
+        #timer-text { font-family: monospace; font-size: 25vw; font-weight: bold; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="content" id="container">
+        <div id="n" style="font-size:70px;font-weight:bold;">...</div>
+        <div id="t" style="font-size:30px;margin-top:15px;text-transform:uppercase;">...</div>
+    </div>
+
+    <div id="timer-overlay"><div id="timer-text">00:00</div></div>
+
+    <script>
+        const socket=io(); 
+        const id=new URLSearchParams(window.location.search).get('id')||1;
+        let currentBg = "";
+
+        // MEVCUT İSİM GÜNCELLEME KODUN
+        socket.on('update-display', (data) => {
+            const d = data.heads[id-1]||{name:"",title:""};
+            document.getElementById('n').innerText=d.name; 
+            // document.getElementById('t').innerText=d.title; // Title kullanmadığın için gerekirse açabilirsin
+            
+            const cf = data.configs['head'+id];
+            if(cf) {
+                const b=document.body, c=document.getElementById('container');
+                c.style.fontFamily=cf.font; c.style.fontWeight=cf.weight; c.style.color=cf.color; 
+                if(document.getElementById('t')) document.getElementById('t').style.color=cf.color;
+                
+                c.style.textShadow = cf.color==='black'?'none':'3px 3px 15px rgba(0,0,0,0.9)';
+                
+                // Dönüşüm (Uppercase vb.) ayarı eklendi
+                c.style.textTransform = cf.transform; 
+
+                c.style.transform=`translateY(${cf.offsetY}px) scale(${cf.scale/100})`;
+                
+                if(cf.bgImage) { currentBg = cf.bgImage; b.style.backgroundImage=`url('${currentBg}')`; }
+                else if(currentBg) { b.style.backgroundImage=`url('${currentBg}')`; }
+                else { b.style.backgroundImage='none'; }
+            }
+        });
+
+        // --- YENİ EKLENEN: SAYAÇ DİNLEYİCİSİ ---
+        socket.on('timer-update', (data) => {
+            const overlay = document.getElementById('timer-overlay');
+            const text = document.getElementById('timer-text');
+
+            if (data.action === 'show') {
+                overlay.style.display = 'flex'; // Sayacı göster
+                text.innerText = data.text;
+                text.style.color = data.color;
+            } else {
+                overlay.style.display = 'none'; // Sayacı gizle
+            }
+        });
+
+        // Tam ekran yapma özelliği
+        document.body.addEventListener('click', () => {
+            if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e=>{});
+        });
+    </script>
+</body>
+</html>

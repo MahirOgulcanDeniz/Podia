@@ -1,0 +1,41 @@
+{
+  "name": "kongre-yonetim-sistemi",
+  "version": "1.0.0",
+  "description": "Profesyonel Kongre Ekran Yonetim Sistemi",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . RejiSistemi --platform=win32 --arch=x64 --overwrite"
+  },
+  "keywords": [],
+  "author": "MOD",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.0",
+    "socket.io": "^4.7.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^24.9.1",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.kongre.sistemi",
+    "productName": "İsimlik Paneli",
+    "win": {
+      "target": "nsis",
+      "icon": "main.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*",
+      "!node_modules/.cache/**/*"
+    ]
+  },
+  "type": "commonjs"
+}

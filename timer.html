@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SAYAÇ KONTROL</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        
+        .timer-preview {
+            width: 300px; height: 150px;
+            background: black; border: 4px solid #333; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 60px; font-weight: bold; color: white;
+            margin-bottom: 20px;
+            font-family: monospace;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 300px; }
+        
+        .time-set-row { grid-column: span 2; display: flex; align-items: center; gap: 10px; background: #222; padding: 10px; border-radius: 5px; }
+        input[type="number"] { width: 60px; padding: 5px; font-size: 20px; font-weight: bold; text-align: center; border: none; border-radius: 4px; }
+        
+        button {
+            padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; color: white;
+            transition: transform 0.1s;
+        }
+        button:active { transform: scale(0.95); }
+
+        .btn-start { background: #2ecc71; }
+        .btn-stop { background: #e74c3c; }
+        .btn-cont { background: #3498db; }
+        .btn-clear { background: #95a5a6; }
+    </style>
+</head>
+<body>
+
+    <div style="font-size:12px; color:#aaa; margin-bottom:5px;">CANLI ÖNİZLEME</div>
+    <div class="timer-preview" id="preview">00:00</div>
+
+    <div class="controls">
+        <div class="time-set-row">
+            <span>Süre (Dk):</span>
+            <input type="number" id="minutesInput" value="10">
+        </div>
+        <button class="btn-start" onclick="startTimer()">BAŞLAT</button>
+        <button class="btn-cont" onclick="continueTimer()">DEVAM ET</button>
+        <button class="btn-stop" onclick="stopTimer()">DURDUR</button>
+        <button class="btn-clear" onclick="clearTimer()">TEMİZLE</button>
+    </div>
+
+    <script>
+        const socket = io();
+        let timerInterval;
+        let totalSeconds = 0;
+        let isRunning = false;
+
+        function updatePreview(text, color = 'white') {
+            const el = document.getElementById('preview');
+            el.innerText = text;
+            el.style.color = color;
+        }
+
+        function broadcast(action, text, color) {
+            socket.emit('timer-update', { action, text, color });
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            const mins = parseInt(document.getElementById('minutesInput').value) || 0;
+            totalSeconds = mins * 60;
+            isRunning = true;
+            runLoop();
+        }
+
+        function continueTimer() {
+            if (!isRunning && totalSeconds > 0) {
+                isRunning = true;
+                runLoop();
+            }
+        }
+
+        function stopTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+        }
+
+        function clearTimer() {
+            stopTimer();
+            totalSeconds = 0;
+            updatePreview("00:00", "white");
+            broadcast('hide', '', '');
+        }
+
+        function runLoop() {
+            // İlk anı hemen gönder
+            let color = totalSeconds <= 60 ? 'red' : 'white';
+            updatePreview(formatTime(totalSeconds), color);
+            broadcast('show', formatTime(totalSeconds), color);
+
+            timerInterval = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    color = totalSeconds <= 60 ? '#ff5252' : 'white';
+                    
+                    // Son 10 saniye yanıp sönme efekti için renk değişimi yapılabilir ama şimdilik sabit kırmızı
+                    if(totalSeconds < 10 && totalSeconds % 2 === 0) color = "yellow";
+
+                    const txt = formatTime(totalSeconds);
+                    updatePreview(txt, color);
+                    broadcast('show', txt, color);
+                } else {
+                    stopTimer();
+                    broadcast('show', "00:00", "red"); // Süre bitti
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

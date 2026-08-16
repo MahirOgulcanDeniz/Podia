@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>İSİMLİK </title>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>const { ipcRenderer } = require('electron');</script>
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --bg-color: #f4f7f6; --text-color: #333; --card-bg: #ffffff;
+            --border-color: #ccc; --primary: #2c3e50; --accent: #e74c3c;
+            --monitor-bg: #222; --input-bg: #fff; --btn-send: #2ecc71; --btn-hover: #27ae60;
+        }
+        body.dark-mode {
+            --bg-color: #121212; --text-color: #ecf0f1; --card-bg: #1e1e1e;
+            --border-color: #444; --primary: #ecf0f1; --input-bg: #2c2c2c;
+            --btn-send: #27ae60; --btn-hover: #2ecc71;
+        }
+        * { box-sizing: border-box; transition: background 0.3s, color 0.3s; }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-color); 
+            margin: 0; padding: 10px; 
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        /* --- ÜST BÖLÜM --- */
+        .top-section {
+            flex: 0 0 auto; 
+            display: flex; gap: 10px;
+            max-height: 45vh; 
+        }
+
+        .column {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex; flex-direction: column;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            height: 100%; 
+            overflow-y: auto; 
+            overflow-x: hidden; 
+        }
+        
+        .column::-webkit-scrollbar { width: 5px; }
+        .column::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+
+        .col-inputs { flex: 2; min-width: 350px; } 
+        .col-design { flex: 1; min-width: 300px; } 
+
+        h3 { margin: 0 0 15px 0; font-size: 12px; text-transform: uppercase; color: var(--accent); border-bottom: none; padding-bottom: 0; letter-spacing: 1px; font-weight: bold; }
+
+        .input-group {
+            display: flex; align-items: center; gap: 5px; margin-bottom: 5px; 
+            background: rgba(0,0,0,0.02); padding: 3px; border-radius: 4px; border: 1px solid transparent;
+            width: 100%;
+        }
+        .input-group:focus-within { border-color: var(--border-color); background: var(--card-bg); }
+
+        /* HİZALAMA DÜZELTMESİ: Genişlik 70px yapıldı ve flex-shrink: 0 eklendi */
+        .input-label { 
+            width: 70px; /* Genişletildi */
+            font-weight: bold; font-size: 9px; opacity: 0.7; 
+            text-transform: uppercase; 
+            flex-shrink: 0; /* Asla küçülme! */
+        }
+        
+        input[type="text"] { 
+            flex: 1; padding: 5px; border-radius: 4px; 
+            border: 1px solid var(--border-color); 
+            background: var(--input-bg); color: var(--text-color); 
+            outline: none; font-size: 12px; font-weight: 500;
+            min-width: 0;
+        }
+        input[type="text"]:focus { border-color: var(--accent); }
+
+        .btn-send-single {
+            background: var(--btn-send); color: white; border: none;
+            width: 30px; height: 26px; border-radius: 4px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; transition: 0.1s;
+            flex-shrink: 0; /* Buton da büzüşmesin */
+        }
+        .btn-send-single:hover { background: var(--btn-hover); transform: scale(1.1); }
+
+        /* Kürsü grubu için ekstra alt boşluk */
+        .podium-group { margin-bottom: 40px; }
+
+        .design-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .d-item label { display: block; font-size: 9px; margin-bottom: 1px; font-weight: bold; color: #888; }
+        
+        .val-display { float: right; font-size: 10px; color: #3498db; font-weight: bold; }
+
+        select, input[type="range"], input[type="number"] { width: 100%; padding: 4px; background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; font-size: 10px; }
+
+        .btn-action { background: #555; color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 600; width: 100%; margin-top: 5px; }
+        
+        .btn-bg-select { flex: 2; background: #555; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 600; }
+        .btn-bg-delete { flex: 1; background: #c0392b; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 600; }
+
+        .btn-centered {
+            display: block; width: 85%; margin: 5px auto; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; color: white; transition: transform 0.1s;
+        }
+        .btn-centered:hover { transform: scale(1.02); }
+        
+        .btn-clear-text { background: #f39c12; margin-top: 15px; }
+        .btn-clear-text:hover { background: #e67e22; }
+
+        /* BOŞLUK DÜZELTMESİ: margin-top: auto yerine sabit 10px */
+        .btn-push-all { background: var(--accent); margin-top: 10px; }
+        
+        .bottom-actions { margin-top: auto; display: flex; gap: 10px; }
+        .btn-timer { flex: 1; background: #3498db; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-timer:hover { background: #2980b9; }
+        .btn-design-open { flex: 1; background: #8e44ad; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-design-open:hover { background: #9b59b6; }
+        .btn-links { flex: 1; background: #7f8c8d; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-links:hover { background: #95a5a6; }
+
+        .timer-panel { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .timer-preview {
+            width: 100%; max-width: 320px; height: 120px;
+            background: black; border: 4px solid #333; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 52px; font-weight: bold; color: white;
+            font-family: monospace; box-shadow: 0 0 20px rgba(255,255,255,0.08);
+        }
+        .timer-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 320px; }
+        .time-set-row { grid-column: span 2; display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.14); padding: 8px; border-radius: 5px; }
+        .time-set-row span { font-size: 11px; font-weight: bold; color: #888; }
+        .time-set-row input { flex: 1; font-size: 18px; font-weight: bold; text-align: center; }
+        .timer-btn { padding: 12px; border: none; border-radius: 5px; cursor: pointer; color: white; font-size: 12px; font-weight: bold; }
+        .timer-btn:active { transform: scale(0.97); }
+        .btn-start { background: #2ecc71; }
+        .btn-stop { background: #e74c3c; }
+        .btn-cont { background: #3498db; }
+        .btn-clear { background: #95a5a6; }
+
+        .btn-reset-select { position: absolute; top: 10px; right: 10px; background: #e74c3c; color: white; border: none; padding: 5px 15px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: bold; z-index: 50; }
+
+        /* --- ÖNİZLEME ALANI --- */
+        .monitor-section {
+            flex: 1; background: var(--monitor-bg);
+            border-radius: 8px; padding: 10px;
+            display: flex; flex-direction: column;
+            border: 2px solid #333; position: relative;
+            overflow: hidden; justify-content: center;
+        }
+
+        .monitor-stage {
+            width: 100%; height: 100%;
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0 10px;
+        }
+
+        .prev-podium {
+            width: 220px; height: 390px; background: black;
+            border: 4px solid #444; border-radius: 8px;
+            position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6); overflow: hidden; 
+        }
+
+        .prev-heads-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 20px;
+            padding: 20px; border-radius: 12px; border: 1px dashed #444; background: rgba(255,255,255,0.02);
+            margin: 0 10px; flex-grow: 1; justify-items: center; align-items: center;
+        }
+        
+        .prev-head {
+            width: 260px; height: 146px; background: black;
+            border: 3px solid #555; border-radius: 6px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            background-size: cover; background-position: center; overflow: hidden;
+        }
+        
+        .prev-head:hover, .prev-podium:hover { border-color: #888; }
+        .selected-screen { border-color: #f1c40f !important; transform: scale(1.02); z-index: 10; box-shadow: 0 0 20px #f1c40f; }
+        
+        .screen-label { position: absolute; top: -20px; left: 0; width: 100%; text-align: center; color: #888; font-weight: bold; font-size: 11px; letter-spacing: 1px; z-index: 20; }
+        .p-content { pointer-events: none; text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .text-name { font-size: 16px; font-weight: bold; line-height: 1.1; word-break: break-word; padding: 0 5px; } 
+
+        .floating-switch { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #87CEEB; transition: .4s; border-radius: 34px; border: 2px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .slider:before { position: absolute; content: "☀️"; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        input:checked + .slider { background-color: #2c3e50; border-color: #555; }
+        input:checked + .slider:before { transform: translateX(22px); content: "🌙"; background-color: #f1c40f; }
+        .theme-switch input { display: none; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .modal { background: var(--card-bg); padding: 25px; border-radius: 8px; width: 500px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .design-modal { width: min(640px, calc(100vw - 40px)); text-align: left; }
+        .design-modal .btn-centered { width: 100%; }
+        .link-row { background: var(--bg-color); padding: 10px; margin: 8px 0; border-radius: 6px; display: flex; justify-content: space-between; font-family: monospace; font-size: 12px; border: 1px solid var(--border-color); }
+        
+        .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: #2ecc71; color: white; padding: 10px 30px; border-radius: 50px; font-weight: bold; display: none; z-index: 10000; box-shadow: 0 5px 20px rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="saveToast">✅ GÜNCELLENDİ</div>
+
+    <div class="floating-switch">
+        <label class="theme-switch">
+            <input type="checkbox" id="themeToggle" onchange="toggleTheme()">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="modal-overlay" id="linkModal">
+        <div class="modal">
+            <h2 style="color:var(--accent); margin-top:0; font-size:16px;">🔗 BAĞLANTILAR</h2>
+            <div id="linkList"></div>
+            <button onclick="document.getElementById('linkModal').style.display='none'" style="margin-top:15px; padding:8px 25px; cursor:pointer; background:#555; color:white; border:none; border-radius:4px;">Kapat</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="designModal">
+        <div class="modal design-modal">
+            <h3 style="display:flex; justify-content:space-between; align-items:center;">🎨 Tasarım <span id="targetLabel" style="background:#555; color:white; padding:2px 5px; border-radius:3px; font-size:10px;">TÜMÜ</span></h3>
+            
+            <div class="design-grid">
+                <div class="d-item" style="grid-column:span 2">
+                    <div style="display:flex; justify-content:space-between;">
+                        <label>Boyut</label>
+                        <span id="val_fontSize" class="val-display">100px</span>
+                    </div>
+                    <input type="range" id="fontSize" min="10" max="300" oninput="updateDesignOnly()">
+                </div>
+
+                <div class="d-item" style="grid-column:span 2">
+                    <div style="display:flex; justify-content:space-between;">
+                        <label>Konum (Y)</label>
+                        <span id="val_posY" class="val-display">0px</span>
+                    </div>
+                    <input type="range" id="posY" min="-500" max="500" oninput="updateDesignOnly()">
+                </div>
+                
+                <div class="d-item">
+                    <label>Font</label>
+                    <select id="fontFamily" onchange="updateDesignOnly()">
+                        <option value="'Segoe UI', sans-serif">Segoe UI</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Impact, sans-serif">Impact</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="Georgia, serif">Georgia</option>
+                    </select>
+                </div>
+                <div class="d-item">
+                    <label>Dönüşüm</label>
+                    <select id="textTransform" onchange="updateDesignOnly()">
+                        <option value="none">Normal</option>
+                        <option value="uppercase">BÜYÜK</option>
+                        <option value="capitalize">Baş Harfler</option>
+                        <option value="lowercase">küçük</option>
+                    </select>
+                </div>
+                <div class="d-item">
+                    <label>Renk</label>
+                    <select id="textColor" onchange="updateDesignOnly()">
+                        <option value="white">Beyaz</option>
+                        <option value="black">Siyah</option>
+                        <option value="#e74c3c">Kırmızı</option>
+                        <option value="#3498db">Mavi</option>
+                        <option value="#2ecc71">Yeşil</option>
+                        <option value="#f1c40f">Sarı</option>
+                        <option value="#9b59b6">Mor</option>
+                    </select>
+                </div>
+                <div class="d-item">
+                    <label>Kalınlık</label>
+                    <select id="fontWeight" onchange="updateDesignOnly()">
+                        <option value="normal">Normal</option>
+                        <option value="bold">Kalın</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:5px; margin-top:8px;">
+                <button class="btn-bg-select" onclick="document.getElementById('bgInput').click()">🖼️ Arkaplan</button>
+                <input type="file" id="bgInput" accept="image/*" style="display:none" onchange="uploadBg()">
+                <button class="btn-bg-delete" onclick="clearBg()">🗑️ Sil</button>
+            </div>
+            
+            <button class="btn-centered btn-clear-text" onclick="clearCurrentText()">🔲 YAZIYI SİL (BOŞA AL)</button>
+            <button class="btn-centered btn-push-all" onclick="pushAll()">🔴 HEPSİNİ GÖNDER</button>
+            <button onclick="hideDesign()" style="margin-top:8px; padding:8px 25px; cursor:pointer; background:#555; color:white; border:none; border-radius:4px; width:100%;">Kapat</button>
+        </div>
+    </div>
+
+    <div class="top-section">
+        <div class="column col-inputs">
+            <h3>📝 İçerik Yönetimi</h3>
+            
+            <div style="display:flex; gap:15px;">
+                
+                <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                    <div class="input-group podium-group">
+                        <span class="input-label">KÜRSÜ 1</span>
+                        <input type="text" id="pName" placeholder="Kürsü 1 İsim" oninput="localUpdate()">
+                        <button class="btn-send-single" onclick="pushTarget('podium')">▶</button>
+                    </div>
+                    
+                    <script>
+                        [1, 2, 3].forEach(i => {
+                            document.write(`
+                                <div class="input-group">
+                                    <span class="input-label">HEAD ${i}</span>
+                                    <input type="text" id="hN${i}" placeholder="Head ${i} İsim" oninput="localUpdate()">
+                                    <button class="btn-send-single" onclick="pushTarget('head${i}')">▶</button>
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+
+                <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                    <div class="input-group podium-group">
+                        <span class="input-label">KÜRSÜ 2</span>
+                        <input type="text" id="pName2" placeholder="Kürsü 2 İsim" oninput="localUpdate()">
+                        <button class="btn-send-single" onclick="pushTarget('podium2')">▶</button>
+                    </div>
+
+                    <script>
+                        [4, 5, 6].forEach(i => {
+                            document.write(`
+                                <div class="input-group">
+                                    <span class="input-label">HEAD ${i}</span>
+                                    <input type="text" id="hN${i}" placeholder="Head ${i} İsim" oninput="localUpdate()">
+                                    <button class="btn-send-single" onclick="pushTarget('head${i}')">▶</button>
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+
+            </div>
+
+            <div class="bottom-actions">
+                <button class="btn-design-open" onclick="showDesign()">🎨 TASARIM</button>
+                <button class="btn-links" onclick="showLinks()">🔗 LİNKLER</button>
+            </div>
+        </div>
+
+        <div class="column col-design">
+            <h3>⏱️ Timer</h3>
+            <div class="timer-panel">
+                <div style="font-size:12px; color:#888; font-weight:bold;">CANLI ÖNİZLEME</div>
+                <div class="timer-preview" id="timerPreview">00:00</div>
+
+                <div class="timer-controls">
+                    <div class="time-set-row">
+                        <span>Süre (Dk):</span>
+                        <input type="number" id="minutesInput" value="10" min="0">
+                    </div>
+                    <button class="timer-btn btn-start" onclick="startTimer()">BAŞLAT</button>
+                    <button class="timer-btn btn-cont" onclick="continueTimer()">DEVAM ET</button>
+                    <button class="timer-btn btn-stop" onclick="stopTimer()">DURDUR</button>
+                    <button class="timer-btn btn-clear" onclick="clearTimer()">TEMİZLE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="monitor-section">
+        <button class="btn-reset-select" onclick="selectTarget('all')">SEÇİMİ SIFIRLA ✖</button>
+
+        <div class="monitor-stage">
+            <div class="prev-podium" id="prev_podium" onclick="selectTarget('podium')">
+                <div class="screen-label">KÜRSÜ 1</div>
+                <div class="p-content" id="pc_podium"><div class="text-name" id="disp_pName">...</div></div>
+            </div>
+
+            <div class="prev-heads-grid">
+                <script>
+                    for(let i=1; i<=6; i++) {
+                        document.write(`
+                            <div style="position:relative;">
+                                <div class="screen-label">HEAD ${i}</div>
+                                <div class="prev-head" id="prev_head${i}" onclick="selectTarget('head${i}')">
+                                    <div class="p-content" id="pc_head${i}"><div class="text-name" style="font-size:30px;" id="disp_hN${i}">...</div></div>
+                                </div>
+                            </div>
+                        `);
+                    }
+                </script>
+            </div>
+
+            <div class="prev-podium" id="prev_podium2" onclick="selectTarget('podium2')">
+                <div class="screen-label">KÜRSÜ 2</div>
+                <div class="p-content" id="pc_podium2"><div class="text-name" id="disp_pName2">...</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        const os = require('os');
+        const defConf = { font: "'Segoe UI', sans-serif", weight: "normal", transform: "none", offsetY: 0, scale: 100, color: "white", bgImage: "" };
+        let liveData = { pName: "", pName2: "", heads: [], configs: { podium: {...defConf}, podium2: {...defConf}, head1: {...defConf}, head2: {...defConf}, head3: {...defConf}, head4: {...defConf}, head5: {...defConf}, head6: {...defConf} } };
+        let selectedTarget = 'all';
+        let stateLoaded = false;
+        const screenKeys = ['podium', 'podium2', 'head1', 'head2', 'head3', 'head4', 'head5', 'head6'];
+
+        function openTimerWindow() {
+            ipcRenderer.send('open-timer-window');
+        }
+
+        function showDesign() {
+            document.getElementById('designModal').style.display = 'flex';
+            if(selectedTarget !== 'all') selectTarget(selectedTarget);
+        }
+
+        function hideDesign() {
+            document.getElementById('designModal').style.display = 'none';
+        }
+
+        socket.on('state-load', (data) => {
+            stateLoaded = true;
+            applyState(data);
+        });
+
+        window.onload = () => {
+            if(localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); document.getElementById('themeToggle').checked = true; }
+            if(!stateLoaded) loadInputs();
+            syncLiveDataFromInputs(); renderPreview();
+        };
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); }
+        let timerInterval;
+        let totalSeconds = 0;
+        let isRunning = false;
+
+        function updateTimerPreview(text, color = 'white') {
+            const el = document.getElementById('timerPreview');
+            if(!el) return;
+            el.innerText = text;
+            el.style.color = color;
+        }
+
+        function broadcastTimer(action, text, color) {
+            socket.emit('timer-update', { action, text, color });
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            const mins = parseInt(document.getElementById('minutesInput').value) || 0;
+            totalSeconds = mins * 60;
+            isRunning = true;
+            runTimerLoop();
+        }
+
+        function continueTimer() {
+            if (!isRunning && totalSeconds > 0) {
+                isRunning = true;
+                runTimerLoop();
+            }
+        }
+
+        function stopTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+        }
+
+        function clearTimer() {
+            stopTimer();
+            totalSeconds = 0;
+            updateTimerPreview("00:00", "white");
+            broadcastTimer('hide', '', '');
+        }
+
+        function runTimerLoop() {
+            let color = totalSeconds <= 60 ? 'red' : 'white';
+            updateTimerPreview(formatTime(totalSeconds), color);
+            broadcastTimer('show', formatTime(totalSeconds), color);
+
+            timerInterval = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    color = totalSeconds <= 60 ? '#ff5252' : 'white';
+                    if(totalSeconds < 10 && totalSeconds % 2 === 0) color = "yellow";
+
+                    const txt = formatTime(totalSeconds);
+                    updateTimerPreview(txt, color);
+                    broadcastTimer('show', txt, color);
+                } else {
+                    stopTimer();
+                    broadcastTimer('show', "00:00", "red");
+                }
+            }, 1000);
+        }
+
+        function normalizeState(data) {
+            const saved = data || {};
+            const configs = {};
+            screenKeys.forEach(k => configs[k] = { ...defConf, ...(saved.configs?.[k] || {}) });
+            return {
+                pName: saved.pName || "",
+                pName2: saved.pName2 || "",
+                pTitle: saved.pTitle || "",
+                pTitle2: saved.pTitle2 || "",
+                heads: Array.from({ length: 6 }, (_, i) => ({
+                    name: saved.heads?.[i]?.name || "",
+                    title: saved.heads?.[i]?.title || ""
+                })),
+                configs
+            };
+        }
+        function applyState(data) {
+            liveData = normalizeState(data);
+            document.getElementById('pName').value = liveData.pName;
+            document.getElementById('pName2').value = liveData.pName2;
+            for(let i=1; i<=6; i++) document.getElementById(`hN${i}`).value = liveData.heads[i-1].name;
+            autoSave();
+            renderPreview();
+            if(selectedTarget !== 'all') selectTarget(selectedTarget);
+        }
+        function localUpdate() { autoSave(); syncLiveDataFromInputs(); renderPreview(); }
+        function syncLiveDataFromInputs() {
+            liveData.pName = document.getElementById('pName').value;
+            liveData.pName2 = document.getElementById('pName2').value;
+            liveData.heads = [];
+            for(let i=1; i<=6; i++) liveData.heads.push({ name: document.getElementById(`hN${i}`).value });
+        }
+        function updateDesignOnly() {
+            const ds = { font: document.getElementById('fontFamily').value, weight: document.getElementById('fontWeight').value, transform: document.getElementById('textTransform').value, offsetY: parseInt(document.getElementById('posY').value), scale: parseInt(document.getElementById('fontSize').value), color: document.getElementById('textColor').value };
+            
+            // DEĞER GÜNCELLEME
+            document.getElementById('val_fontSize').innerText = ds.scale + "px";
+            document.getElementById('val_posY').innerText = ds.offsetY + "px";
+
+            const tg = selectedTarget === 'all' ? Object.keys(liveData.configs) : [selectedTarget];
+            tg.forEach(k => { liveData.configs[k] = { ...ds, bgImage: liveData.configs[k].bgImage }; });
+            socket.emit('update-display', liveData); renderPreview();
+        }
+        function clearCurrentText() {
+            if(selectedTarget === 'all') { document.getElementById('pName').value = ""; document.getElementById('pName2').value = ""; for(let i=1; i<=6; i++) document.getElementById('hN'+i).value = ""; }
+            else { 
+                if(selectedTarget === 'podium') document.getElementById('pName').value = "";
+                else if(selectedTarget === 'podium2') document.getElementById('pName2').value = "";
+                else document.getElementById('hN'+selectedTarget.replace('head','')).value = "";
+            }
+            localUpdate(); socket.emit('update-display', liveData); showToast("SİLİNDİ");
+        }
+        function pushTarget(t) { syncLiveDataFromInputs(); socket.emit('update-display', liveData); showToast("GÜNCELLENDİ"); }
+        function pushAll() { syncLiveDataFromInputs(); socket.emit('update-display', liveData); showToast("TÜMÜ GÜNCELLENDİ"); }
+        function renderPreview() {
+            const apply = (bid, cid, nid, conf, n, isH) => {
+                const b = document.getElementById(bid), c = document.getElementById(cid);
+                document.getElementById(nid).innerText = n;
+                b.style.backgroundImage = conf.bgImage ? `url(${conf.bgImage})` : 'none';
+                c.style.fontFamily = conf.font; c.style.fontWeight = conf.weight; c.style.color = conf.color; c.style.textTransform = conf.transform;
+                c.style.transform = `translateY(${conf.offsetY * (isH ? 0.6 : 0.4)}px) scale(${conf.scale / 100})`;
+            };
+            apply('prev_podium', 'pc_podium', 'disp_pName', liveData.configs.podium, liveData.pName, false);
+            apply('prev_podium2', 'pc_podium2', 'disp_pName2', liveData.configs.podium2, liveData.pName2, false);
+            for(let i=1; i<=6; i++) apply(`prev_head${i}`, `pc_head${i}`, `disp_hN${i}`, liveData.configs[`head${i}`], liveData.heads[i-1] ? liveData.heads[i-1].name : "", true);
+        }
+        function selectTarget(t) {
+            selectedTarget = t; document.querySelectorAll('.prev-podium, .prev-head').forEach(e => e.classList.remove('selected-screen'));
+            if(t === 'all') { document.getElementById('targetLabel').innerText = "TÜMÜ"; document.getElementById('targetLabel').style.background = "#555"; }
+            else {
+                document.getElementById(`prev_${t}`).classList.add('selected-screen');
+                document.getElementById('targetLabel').innerText = t.toUpperCase(); document.getElementById('targetLabel').style.background = "#e74c3c";
+                const c = liveData.configs[t];
+                
+                // DEĞERLERİ YÜKLE
+                document.getElementById('fontFamily').value = c.font; document.getElementById('textTransform').value = c.transform; document.getElementById('textColor').value = c.color; document.getElementById('fontSize').value = c.scale; document.getElementById('posY').value = c.offsetY; document.getElementById('fontWeight').value = c.weight;
+                
+                // EKRANDAKİ SAYILARI GÜNCELLE
+                document.getElementById('val_fontSize').innerText = c.scale + "px";
+                document.getElementById('val_posY').innerText = c.offsetY + "px";
+            }
+        }
+        function autoSave() {
+            const d = { pName: document.getElementById('pName').value, pName2: document.getElementById('pName2').value, heads: [] };
+            for(let i=1; i<=6; i++) d.heads.push({ name: document.getElementById(`hN${i}`).value });
+            localStorage.setItem('savedInputs', JSON.stringify(d));
+        }
+        function loadInputs() {
+            const s = JSON.parse(localStorage.getItem('savedInputs'));
+            if(s) { document.getElementById('pName').value = s.pName||""; document.getElementById('pName2').value = s.pName2||""; if(s.heads) s.heads.forEach((h,i)=>{if(document.getElementById(`hN${i+1}`)) document.getElementById(`hN${i+1}`).value=h.name}); }
+        }
+        function uploadBg(){const f=document.getElementById('bgInput').files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const t=selectedTarget==='all'?Object.keys(liveData.configs):[selectedTarget];t.forEach(k=>liveData.configs[k].bgImage=e.target.result);socket.emit('update-display',liveData);renderPreview();};r.readAsDataURL(f);}
+        function clearBg(){const t=selectedTarget==='all'?Object.keys(liveData.configs):[selectedTarget];t.forEach(k=>liveData.configs[k].bgImage="");socket.emit('update-display',liveData);renderPreview();}
+        function showToast(msg){const t=document.getElementById('saveToast');t.innerText="✅ "+msg;t.style.display='block';setTimeout(()=>t.style.display='none',1500);}
+        
+        function getIP() { const i = os.networkInterfaces(); for(const k in i) for(const x of i[k]) if(x.family==='IPv4' && !x.internal) return x.address; return 'localhost'; }
+        function showLinks() { 
+            const ip = getIP(), p = 3000, b = `http://${ip}:${p}`; 
+            let h = `<div class="link-row"><span>🎙️ KÜRSÜ 1:</span><b>${b}/podium.html?id=1</b></div><div class="link-row"><span>🎙️ KÜRSÜ 2:</span><b>${b}/podium.html?id=2</b></div>`; 
+            for(let i=1; i<=6; i++) h += `<div class="link-row"><span>🖥️ HEAD ${i}:</span><span>${b}/head.html?id=${i}</span></div>`; 
+            h += `<div class="link-row" style="border: 2px solid #3498db;"><span>⏱️ SAYAÇ EKRANI:</span><b>${b}/timer.html</b></div>`;
+            document.getElementById('linkList').innerHTML = h; document.getElementById('linkModal').style.display = 'flex'; 
+        }
+    </script>
+</body>
+</html>
