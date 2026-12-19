@@ -5,8 +5,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-packager . RejiSistemi --platform=win32 --arch=x64 --overwrite --no-asar --ignore=\"^/lastState[.]json$\" --ignore=\"^/program[.]json$\" --ignore=\"^/backgrounds$\" --ignore=\"^/test$\" --ignore=\"^/[.]agents$\" --ignore=\"^/[.]claude$\" --ignore=\"^/RejiSistemi-.*$\"",
-    "test": "node --test"
+    "build": "electron-packager . RejiSistemi --platform=win32 --arch=x64 --overwrite --no-asar --ignore=\"^/lastState[.]json\" --ignore=\"^/program[.]json\" --ignore=\"^/backgrounds$\" --ignore=\"^/test$\" --ignore=\"^/[.]agents$\" --ignore=\"^/[.]claude$\" --ignore=\"^/RejiSistemi-.*$\"",
+    "test": "node --test \"test/*.test.js\""
   },
   "keywords": [],
   "author": "MOD",

@@ -27,3 +27,13 @@ test('dosya yoksa veya bozuksa null döner', (t) => {
     fs.writeFileSync(file, '{bozuk');
     assert.strictEqual(new JsonStore(file).load(), null);
 });
+
+test('bozuk dosyanın kopyası saklanır, yeni kayıt onu silmez', (t) => {
+    const file = tempFile(t);
+    fs.writeFileSync(file, '{bozuk');
+    const store = new JsonStore(file);
+    store.load();
+    store.save({ a: 1 });
+    store.flush();
+    assert.strictEqual(fs.readFileSync(file + '.bozuk', 'utf8'), '{bozuk');
+});

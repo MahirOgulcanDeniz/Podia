@@ -14,8 +14,18 @@ class JsonStore {
             if (fs.existsSync(this.file)) return JSON.parse(fs.readFileSync(this.file, 'utf8'));
         } catch (err) {
             console.error(`Okunamadı (${this.file}):`, err.message);
+            this.keepDamagedCopy();
         }
         return null;
+    }
+
+    // Sonraki kayıt bozuk dosyanın üzerine yazacağı için elle kurtarılabilsin diye kopyası saklanır
+    keepDamagedCopy() {
+        try {
+            fs.copyFileSync(this.file, this.file + '.bozuk');
+        } catch (err) {
+            console.error('Bozuk dosya kopyalanamadı:', err.message);
+        }
     }
 
     save(data) {

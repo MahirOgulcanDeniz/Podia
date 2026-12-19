@@ -416,7 +416,7 @@
                         <button class="btn-prog-sm btn-prog-del" onclick="deleteSelectedSession()">Oturumu Sil</button>
                     </div>
                     <div class="session-list" id="sessionList"></div>
-                    <div class="session-form" id="sessionForm" style="display:none;">
+                    <div class="session-form" id="sessionForm" style="display:none;" oninput="storeSessionForm()">
                         <h4 id="sessionFormTitle">Oturum Düzenle</h4>
                         <div class="session-meta-row">
                             <input type="text" id="sessTitle" placeholder="Oturum adı">
@@ -787,10 +787,10 @@
             }
         }
 
-        function saveSessionForm(silent) {
-            if (!selectedSessionId) return;
-            const found = getSessionById(selectedSessionId);
-            if (!found) return;
+        // Formdakileri oturuma yazar; her tuşta çağrıldığı için listeyi ve formu yeniden çizmez
+        function storeSessionForm() {
+            const found = selectedSessionId && getSessionById(selectedSessionId);
+            if (!found) return false;
             const { session } = found;
             session.title = document.getElementById('sessTitle').value;
             session.startTime = document.getElementById('sessStart').value;
@@ -806,6 +806,11 @@
                 }))
             };
             persistProgram();
+            return true;
+        }
+
+        function saveSessionForm(silent) {
+            if (!storeSessionForm()) return;
             renderSessionList();
             updateSessionSelect();
             if (!silent) showToast('OTURUM KAYDEDİLDİ');
@@ -949,7 +954,7 @@
             initPopups();
             const now = new Date(), pad = n => String(n).padStart(2, '0');
             document.getElementById('newDateInput').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-            if(!stateLoaded) loadInputs();
+            if(!stateLoaded) restoreInputs();
             renderPreview(); showDesignValues();
             updateSessionSelect();
         };
@@ -984,9 +989,7 @@
         }
         function applyState(data) {
             liveData = normalizeState(data);
-            document.getElementById('pName').value = liveData.pName;
-            document.getElementById('pName2').value = liveData.pName2;
-            for(let i=1; i<=6; i++) document.getElementById(`hN${i}`).value = liveData.heads[i-1].name;
+            restoreInputs();
             autoSave();
             renderPreview();
             selectTarget(selectedTarget);
@@ -1014,6 +1017,7 @@
                     if (name !== liveData.heads[i].name) liveData.heads[i] = { name, title: '' };
                 }
             });
+            autoSave();
         }
         function targetKeys() { return selectedTarget === 'all' ? screenKeys : [selectedTarget]; }
         // Yalnızca değiştirilen ayarı uygular; ekranların diğer ayarları korunur
@@ -1056,14 +1060,18 @@
             }
             showDesignValues();
         }
+        function liveNames() { return [liveData.pName, liveData.pName2, ...liveData.heads.map(h => h.name)]; }
+        // Kutulardaki isimleri, o an yayında olan isimlerle birlikte saklar
         function autoSave() {
-            const d = { pName: document.getElementById('pName').value, pName2: document.getElementById('pName2').value, heads: [] };
-            for(let i=1; i<=6; i++) d.heads.push({ name: document.getElementById(`hN${i}`).value });
-            localStorage.setItem('savedInputs', JSON.stringify(d));
+            const names = screenKeys.map(key => nameInput(key).value);
+            localStorage.setItem('savedInputs', JSON.stringify({ names, live: liveNames() }));
         }
-        function loadInputs() {
-            const s = JSON.parse(localStorage.getItem('savedInputs'));
-            if(s) { document.getElementById('pName').value = s.pName||""; document.getElementById('pName2').value = s.pName2||""; if(s.heads) s.heads.forEach((h,i)=>{if(document.getElementById(`hN${i+1}`)) document.getElementById(`hN${i+1}`).value=h.name}); }
+        // Gönderilmemiş isimleri geri getirir; taslak başka bir kayda aitse yayındaki isimleri gösterir
+        function restoreInputs() {
+            const saved = JSON.parse(localStorage.getItem('savedInputs'));
+            const live = liveNames();
+            const names = JSON.stringify(saved?.live) === JSON.stringify(live) ? saved.names : live;
+            screenKeys.forEach((key, i) => { nameInput(key).value = names[i]; });
         }
         async function uploadBg() {
             const input = document.getElementById('bgInput'), file = input.files[0];
