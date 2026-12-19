@@ -28,7 +28,7 @@ async function waitFor(check, what) {
 }
 
 async function createApp(t) {
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'isimlik-app-'));
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'podia-app-'));
     const dir = path.join(base, 'app');
     fs.mkdirSync(dir);
     for (const file of fs.readdirSync(ROOT)) {

@@ -1,11 +1,11 @@
 {
-  "name": "kongre-yonetim-sistemi",
+  "name": "podia",
   "version": "1.0.0",
   "description": "Profesyonel Kongre Ekran Yonetim Sistemi",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-packager . RejiSistemi --platform=win32 --arch=x64 --overwrite --no-asar --ignore=\"^/lastState[.]json\" --ignore=\"^/program[.]json\" --ignore=\"^/backgrounds$\" --ignore=\"^/test$\" --ignore=\"^/[.]agents$\" --ignore=\"^/[.]claude$\" --ignore=\"^/RejiSistemi-.*$\"",
+    "build": "electron-packager . Podia --platform=win32 --arch=x64 --overwrite --no-asar --ignore=\"^/lastState[.]json\" --ignore=\"^/program[.]json\" --ignore=\"^/backgrounds$\" --ignore=\"^/test$\" --ignore=\"^/[.]agents$\" --ignore=\"^/[.]claude$\" --ignore=\"^/Podia-.*$\"",
     "test": "node --test \"test/*.test.js\""
   },
   "keywords": [],

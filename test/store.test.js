@@ -6,7 +6,7 @@ const path = require('path');
 const { JsonStore } = require('../store');
 
 function tempFile(t) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isimlik-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'podia-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     return path.join(dir, 'veri.json');
 }

@@ -1,5 +1,5 @@
 =========================================================================
-             DIRECTOR CONTROL SYSTEM - INSTALLATION AND USAGE GUIDE
+                  PODIA - INSTALLATION AND USAGE GUIDE
 =========================================================================
 
 To run this project, you need to install Node.js once and then download the
@@ -58,10 +58,10 @@ USAGE NOTES
 FOR DEVELOPERS
 -------------------------------------------------------------------------
    npm test        Runs the automated tests.
-   npm run build   Creates the RejiSistemi-win32-x64 folder with RejiSistemi.exe.
+   npm run build   Creates the Podia-win32-x64 folder with Podia.exe.
                    WARNING: this replaces the folder. To keep saved names, program and
                    backgrounds, first back up lastState.json, program.json and the
-                   backgrounds folder from RejiSistemi-win32-x64/resources/app.
+                   backgrounds folder from Podia-win32-x64/resources/app.
 
 
 Have a Great Broadcast!

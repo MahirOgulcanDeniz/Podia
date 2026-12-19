@@ -6,7 +6,7 @@ const path = require('path');
 const { saveBackground, migrateEmbeddedBackgrounds } = require('../backgrounds');
 
 function tempDir(t) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isimlik-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'podia-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     return dir;
 }
