@@ -7,16 +7,13 @@
     <style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#000;background-size:100% 100%;color:white;overflow:hidden;font-family:'Segoe UI',sans-serif;}.content{padding:20px;text-align:center;width:80%;}</style>
 </head>
 <body>
-    <div class="content" id="container"><h1 id="n" style="font-size:90px;margin:0;">...</h1><p id="t" style="font-size:45px;margin-top:20px;font-weight:bold;">...</p></div>
+    <div class="content" id="container"><h1 id="n" style="font-size:90px;margin:0;font-weight:inherit;">...</h1><p id="t" style="font-size:45px;margin-top:20px;font-weight:bold;">...</p></div>
     <script>
         const socket=io();
         const podiumId = new URLSearchParams(window.location.search).get('id') === '2' ? '2' : '1';
         const nameKey = podiumId === '2' ? 'pName2' : 'pName';
         const titleKey = podiumId === '2' ? 'pTitle2' : 'pTitle';
         const configKey = podiumId === '2' ? 'podium2' : 'podium';
-        // Mevcut resmi hafızada tut
-        let currentBg = ""; 
-        
         socket.on('update-display', (data) => {
             document.getElementById('n').innerText=data[nameKey]||""; document.getElementById('t').innerText=data[titleKey]||"";
             const cf = data.configs?.[configKey];
@@ -27,10 +24,7 @@
                 c.style.textTransform = cf.transform;
                 c.style.transform=`translateY(${cf.offsetY}px) scale(${cf.scale/100})`;
                 
-                // AKILLI RESİM GÜNCELLEME
-                if(cf.bgImage) { currentBg = cf.bgImage; b.style.backgroundImage=`url('${currentBg}')`; }
-                else if(currentBg) { b.style.backgroundImage=`url('${currentBg}')`; } // Resim yoksa eskisini koru
-                else { b.style.backgroundImage='none'; }
+                b.style.backgroundImage = cf.bgImage ? `url('${cf.bgImage}')` : 'none';
             }
         });
     </script>

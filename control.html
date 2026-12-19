@@ -9,12 +9,12 @@
         /* --- CSS VARIABLES --- */
         :root {
             --bg-color: #f4f7f6; --text-color: #333; --card-bg: #ffffff;
-            --border-color: #ccc; --primary: #2c3e50; --accent: #e74c3c;
+            --border-color: #ccc; --accent: #e74c3c;
             --monitor-bg: #222; --input-bg: #fff; --btn-send: #2ecc71; --btn-hover: #27ae60;
         }
         body.dark-mode {
             --bg-color: #121212; --text-color: #ecf0f1; --card-bg: #1e1e1e;
-            --border-color: #444; --primary: #ecf0f1; --input-bg: #2c2c2c;
+            --border-color: #444; --input-bg: #2c2c2c;
             --btn-send: #27ae60; --btn-hover: #2ecc71;
         }
         * { box-sizing: border-box; transition: background 0.3s, color 0.3s; }
@@ -99,8 +99,6 @@
 
         select, input[type="range"], input[type="number"] { width: 100%; padding: 4px; background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; font-size: 10px; }
 
-        .btn-action { background: #555; color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 600; width: 100%; margin-top: 5px; }
-        
         .btn-bg-select { flex: 2; background: #555; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 600; }
         .btn-bg-delete { flex: 1; background: #c0392b; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 600; }
 
@@ -116,8 +114,6 @@
         .btn-push-all { background: var(--accent); margin-top: 10px; }
         
         .bottom-actions { margin-top: auto; display: flex; gap: 10px; }
-        .btn-timer { flex: 1; background: #3498db; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
-        .btn-timer:hover { background: #2980b9; }
         .btn-design-open { flex: 1; background: #8e44ad; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
         .btn-design-open:hover { background: #9b59b6; }
         .btn-links { flex: 1; background: #7f8c8d; color: white; border: none; padding: 10px; font-size: 11px; font-weight: bold; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
@@ -271,7 +267,7 @@
         }
 
         .prev-podium {
-            width: 220px; height: 390px; background: black;
+            width: 220px; height: 390px; background: black; background-size: 100% 100%;
             border: 4px solid #444; border-radius: 8px;
             position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
             box-shadow: 0 15px 30px rgba(0,0,0,0.6); overflow: hidden; 
@@ -287,7 +283,7 @@
             width: 260px; height: 146px; background: black;
             border: 3px solid #555; border-radius: 6px;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
-            background-size: cover; background-position: center; overflow: hidden;
+            background-size: 100% 100%; overflow: hidden;
         }
         
         .prev-head:hover, .prev-podium:hover { border-color: #888; }
@@ -295,7 +291,7 @@
         
         .screen-label { position: absolute; top: -20px; left: 0; width: 100%; text-align: center; color: #888; font-weight: bold; font-size: 11px; letter-spacing: 1px; z-index: 20; }
         .p-content { pointer-events: none; text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center; }
-        .text-name { font-size: 16px; font-weight: bold; line-height: 1.1; word-break: break-word; padding: 0 5px; } 
+        .text-name { font-size: 16px; line-height: 1.1; word-break: break-word; padding: 0 5px; } 
 
         .floating-switch { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
         .theme-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
@@ -339,20 +335,20 @@
                 <div class="d-item" style="grid-column:span 2">
                     <div style="display:flex; justify-content:space-between;">
                         <label>Boyut</label>
-                        <span id="val_fontSize" class="val-display">100px</span>
+                        <span id="val_fontSize" class="val-display">100%</span>
                     </div>
-                    <input type="range" id="fontSize" min="10" max="300" oninput="updateDesignOnly()">
+                    <input type="range" id="fontSize" min="10" max="300" value="100" oninput="updateDesign('scale', parseInt(this.value))">
                 </div>
                 <div class="d-item" style="grid-column:span 2">
                     <div style="display:flex; justify-content:space-between;">
                         <label>Konum (Y)</label>
                         <span id="val_posY" class="val-display">0px</span>
                     </div>
-                    <input type="range" id="posY" min="-500" max="500" oninput="updateDesignOnly()">
+                    <input type="range" id="posY" min="-500" max="500" value="0" oninput="updateDesign('offsetY', parseInt(this.value))">
                 </div>
                 <div class="d-item">
                     <label>Font</label>
-                    <select id="fontFamily" onchange="updateDesignOnly()">
+                    <select id="fontFamily" onchange="updateDesign('font', this.value)">
                         <option value="'Segoe UI', sans-serif">Segoe UI</option>
                         <option value="'Times New Roman', serif">Times New Roman</option>
                         <option value="Arial, sans-serif">Arial</option>
@@ -364,7 +360,7 @@
                 </div>
                 <div class="d-item">
                     <label>Dönüşüm</label>
-                    <select id="textTransform" onchange="updateDesignOnly()">
+                    <select id="textTransform" onchange="updateDesign('transform', this.value)">
                         <option value="none">Normal</option>
                         <option value="uppercase">BÜYÜK</option>
                         <option value="capitalize">Baş Harfler</option>
@@ -373,7 +369,7 @@
                 </div>
                 <div class="d-item">
                     <label>Renk</label>
-                    <select id="textColor" onchange="updateDesignOnly()">
+                    <select id="textColor" onchange="updateDesign('color', this.value)">
                         <option value="white">Beyaz</option>
                         <option value="black">Siyah</option>
                         <option value="#e74c3c">Kırmızı</option>
@@ -385,7 +381,7 @@
                 </div>
                 <div class="d-item">
                     <label>Kalınlık</label>
-                    <select id="fontWeight" onchange="updateDesignOnly()">
+                    <select id="fontWeight" onchange="updateDesign('weight', this.value)">
                         <option value="normal">Normal</option>
                         <option value="bold">Kalın</option>
                     </select>
@@ -464,7 +460,7 @@
 
             <div class="session-bar">
                 <label>OTURUM:</label>
-                <select id="sessionSelect" onchange="onSessionSelectChange()"></select>
+                <select id="sessionSelect"></select>
                 <button class="btn-session-nav" onclick="navigateSession(-1)" title="Önceki">◀</button>
                 <button class="btn-session-nav" onclick="navigateSession(1)" title="Sonraki">▶</button>
                 <button class="btn-session-apply" onclick="applyFromBar()">UYGULA</button>
@@ -532,10 +528,10 @@
                         <span>Süre (Dk):</span>
                         <input type="number" id="minutesInput" value="10" min="0">
                     </div>
-                    <button class="timer-btn btn-start" onclick="startTimer()">BAŞLAT</button>
-                    <button class="timer-btn btn-cont" onclick="continueTimer()">DEVAM ET</button>
-                    <button class="timer-btn btn-stop" onclick="stopTimer()">DURDUR</button>
-                    <button class="timer-btn btn-clear" onclick="clearTimer()">TEMİZLE</button>
+                    <button class="timer-btn btn-start" onclick="sendTimer('start')">BAŞLAT</button>
+                    <button class="timer-btn btn-cont" onclick="sendTimer('continue')">DEVAM ET</button>
+                    <button class="timer-btn btn-stop" onclick="sendTimer('stop')">DURDUR</button>
+                    <button class="timer-btn btn-clear" onclick="sendTimer('clear')">TEMİZLE</button>
                 </div>
             </div>
         </div>
@@ -575,8 +571,8 @@
     <script>
         const socket = io();
         const os = require('os');
-        const defConf = { font: "'Segoe UI', sans-serif", weight: "normal", transform: "none", offsetY: 0, scale: 100, color: "white", bgImage: "" };
-        let liveData = { pName: "", pName2: "", heads: [], configs: { podium: {...defConf}, podium2: {...defConf}, head1: {...defConf}, head2: {...defConf}, head3: {...defConf}, head4: {...defConf}, head5: {...defConf}, head6: {...defConf} } };
+        const defConf = { font: "'Segoe UI', sans-serif", weight: "bold", transform: "none", offsetY: 0, scale: 100, color: "white", bgImage: "" };
+        let liveData = { pName: "", pName2: "", heads: Array.from({ length: 6 }, () => ({ name: "", title: "" })), configs: { podium: {...defConf}, podium2: {...defConf}, head1: {...defConf}, head2: {...defConf}, head3: {...defConf}, head4: {...defConf}, head5: {...defConf}, head6: {...defConf} } };
         let selectedTarget = 'all';
         let stateLoaded = false;
         const screenKeys = ['podium', 'podium2', 'head1', 'head2', 'head3', 'head4', 'head5', 'head6'];
@@ -595,6 +591,13 @@
 
         function genId(prefix) {
             return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        // Metni HTML içine güvenle yerleştirir (<, >, & gibi karakterler olduğu gibi görünür)
+        function escapeHtml(text) {
+            const el = document.createElement('span');
+            el.textContent = text;
+            return el.innerHTML;
         }
 
         function formatDateTR(isoDate) {
@@ -639,31 +642,28 @@
         }
 
         function hidePopup(id) {
+            if (id === 'popupProgram') saveSessionForm(true);
             document.getElementById(id).classList.remove('visible');
-        }
-
-        function togglePopup(id) {
-            const popup = document.getElementById(id);
-            if (popup.classList.contains('visible')) hidePopup(id);
-            else showPopup(id);
         }
 
         function showDesign() {
             showPopup('popupDesign');
-            if (selectedTarget !== 'all') selectTarget(selectedTarget);
+            selectTarget(selectedTarget);
         }
 
         function showLinks() {
-            const ip = getIP(), p = 3000, b = `http://${ip}:${p}`;
+            const [ip, ...otherIps] = getIPs(), b = `http://${ip}:${location.port}`;
             let h = `<div class="link-row"><span>🎙️ KÜRSÜ 1:</span><b>${b}/podium.html?id=1</b></div>`;
             h += `<div class="link-row"><span>🎙️ KÜRSÜ 2:</span><b>${b}/podium.html?id=2</b></div>`;
             for (let i = 1; i <= 6; i++) h += `<div class="link-row"><span>🖥️ HEAD ${i}:</span><span>${b}/head.html?id=${i}</span></div>`;
             h += `<div class="link-row" style="border:2px solid #3498db;"><span>⏱️ SAYAÇ:</span><b>${b}/timer.html</b></div>`;
+            if (otherIps.length) h += `<div class="link-row"><span>Bağlanmıyorsa ${ip} yerine:</span><b>${otherIps.join(' / ')}</b></div>`;
             document.getElementById('linkList').innerHTML = h;
             showPopup('popupLinks');
         }
 
         function showProgram() {
+            if (document.getElementById('popupProgram').classList.contains('visible')) saveSessionForm(true);
             renderProgramUI();
             showPopup('popupProgram');
         }
@@ -724,6 +724,7 @@
         }
 
         function selectProgramDay(dayId) {
+            saveSessionForm(true);
             selectedDayId = dayId;
             selectedSessionId = null;
             renderProgramUI();
@@ -751,7 +752,7 @@
                 const isLive = sess.id === programData.activeSessionId;
                 return `<div class="session-item ${isActive ? 'active' : ''} ${isLive ? 'live' : ''}" onclick="selectSession('${sess.id}')">
                     <span class="session-item-time">${sess.startTime || '--:--'}</span>
-                    <span class="session-item-title">${sess.title || 'İsimsiz Oturum'}${isLive ? ' ●' : ''}</span>
+                    <span class="session-item-title">${escapeHtml(sess.title || 'İsimsiz Oturum')}${isLive ? ' ●' : ''}</span>
                     <button class="session-item-apply" onclick="event.stopPropagation(); applySession('${sess.id}')">▶</button>
                 </div>`;
             }).join('');
@@ -815,6 +816,7 @@
             const date = dateInput.value;
             if (!date) { showToast('TARİH SEÇİN'); return; }
             if (programData.days.some(d => d.date === date)) { showToast('BU TARİH ZATEN VAR'); return; }
+            saveSessionForm(true);
             const day = { id: genId('day'), date, sessions: [] };
             programData.days.push(day);
             selectedDayId = day.id;
@@ -841,6 +843,7 @@
 
         function addSession() {
             if (!selectedDayId) { showToast('ÖNCE GÜN SEÇİN'); return; }
+            saveSessionForm(true);
             const day = getDayById(selectedDayId);
             const session = {
                 id: genId('sess'),
@@ -878,42 +881,40 @@
             for (let i = 1; i <= 6; i++) {
                 document.getElementById(`hN${i}`).value = c.heads?.[i - 1]?.name || '';
             }
+            syncLiveDataFromInputs();
             liveData.pTitle = c.pTitle || '';
             liveData.pTitle2 = c.pTitle2 || '';
-            syncLiveDataFromInputs();
+            liveData.heads.forEach((h, i) => { h.title = c.heads?.[i]?.title || ''; });
             socket.emit('update-display', liveData);
             programData.activeSessionId = sessionId;
             persistProgram();
             autoSave();
             renderPreview();
             updateSessionSelect();
+            document.getElementById('sessionSelect').value = sessionId;
             renderSessionList();
             showToast('OTURUM UYGULANDI');
         }
 
         function applySelectedSession() {
-            if (!selectedSessionId) return;
-            saveSessionForm(true);
-            applySession(selectedSessionId);
+            if (selectedSessionId) applySession(selectedSessionId);
         }
 
         function updateSessionSelect() {
             const sel = document.getElementById('sessionSelect');
+            const previous = sel.value; // çubukta seçilen oturum korunur
             const flat = getAllSessionsFlat();
             if (flat.length === 0) {
                 sel.innerHTML = '<option value="">— Program yok —</option>';
                 return;
             }
             sel.innerHTML = flat.map(({ day, session }) => {
-                const label = `${formatDateTR(day.date)} ${session.startTime || ''} — ${session.title || 'Oturum'}`;
+                const label = `${formatDateTR(day.date)} ${session.startTime || ''} — ${escapeHtml(session.title || 'Oturum')}`;
                 const live = session.id === programData.activeSessionId ? ' ● CANLI' : '';
-                return `<option value="${session.id}" ${session.id === programData.activeSessionId ? 'selected' : ''}>${label}${live}</option>`;
+                return `<option value="${session.id}">${label}${live}</option>`;
             }).join('');
-            if (programData.activeSessionId) sel.value = programData.activeSessionId;
-        }
-
-        function onSessionSelectChange() {
-            /* sadece seçim; uygulama UYGULA ile */
+            const wanted = [previous, programData.activeSessionId].find(id => flat.some(x => x.session.id === id));
+            if (wanted) sel.value = wanted;
         }
 
         function navigateSession(dir) {
@@ -938,10 +939,6 @@
             if (document.getElementById('popupProgram').classList.contains('visible')) renderProgramUI();
         });
 
-        function openTimerWindow() {
-            ipcRenderer.send('open-timer-window');
-        }
-
         socket.on('state-load', (data) => {
             stateLoaded = true;
             applyState(data);
@@ -950,81 +947,24 @@
         window.onload = () => {
             if(localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); document.getElementById('themeToggle').checked = true; }
             initPopups();
-            const today = new Date().toISOString().slice(0, 10);
-            document.getElementById('newDateInput').value = today;
+            const now = new Date(), pad = n => String(n).padStart(2, '0');
+            document.getElementById('newDateInput').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
             if(!stateLoaded) loadInputs();
-            syncLiveDataFromInputs(); renderPreview();
+            renderPreview(); showDesignValues();
             updateSessionSelect();
         };
         function toggleTheme() { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); }
-        let timerInterval;
-        let totalSeconds = 0;
-        let isRunning = false;
 
-        function updateTimerPreview(text, color = 'white') {
+        // --- SAYAÇ (süreyi sunucu tutar) ---
+        function sendTimer(action) {
+            socket.emit('timer-command', { action, minutes: document.getElementById('minutesInput').value });
+        }
+
+        socket.on('timer-update', (data) => {
             const el = document.getElementById('timerPreview');
-            if(!el) return;
-            el.innerText = text;
-            el.style.color = color;
-        }
-
-        function broadcastTimer(action, text, color) {
-            socket.emit('timer-update', { action, text, color });
-        }
-
-        function formatTime(sec) {
-            const m = Math.floor(sec / 60).toString().padStart(2, '0');
-            const s = (sec % 60).toString().padStart(2, '0');
-            return `${m}:${s}`;
-        }
-
-        function startTimer() {
-            clearInterval(timerInterval);
-            const mins = parseInt(document.getElementById('minutesInput').value) || 0;
-            totalSeconds = mins * 60;
-            isRunning = true;
-            runTimerLoop();
-        }
-
-        function continueTimer() {
-            if (!isRunning && totalSeconds > 0) {
-                isRunning = true;
-                runTimerLoop();
-            }
-        }
-
-        function stopTimer() {
-            isRunning = false;
-            clearInterval(timerInterval);
-        }
-
-        function clearTimer() {
-            stopTimer();
-            totalSeconds = 0;
-            updateTimerPreview("00:00", "white");
-            broadcastTimer('hide', '', '');
-        }
-
-        function runTimerLoop() {
-            let color = totalSeconds <= 60 ? 'red' : 'white';
-            updateTimerPreview(formatTime(totalSeconds), color);
-            broadcastTimer('show', formatTime(totalSeconds), color);
-
-            timerInterval = setInterval(() => {
-                if (totalSeconds > 0) {
-                    totalSeconds--;
-                    color = totalSeconds <= 60 ? '#ff5252' : 'white';
-                    if(totalSeconds < 10 && totalSeconds % 2 === 0) color = "yellow";
-
-                    const txt = formatTime(totalSeconds);
-                    updateTimerPreview(txt, color);
-                    broadcastTimer('show', txt, color);
-                } else {
-                    stopTimer();
-                    broadcastTimer('show', "00:00", "red");
-                }
-            }, 1000);
-        }
+            el.innerText = data.text;
+            el.style.color = data.color;
+        });
 
         function normalizeState(data) {
             const saved = data || {};
@@ -1049,36 +989,51 @@
             for(let i=1; i<=6; i++) document.getElementById(`hN${i}`).value = liveData.heads[i-1].name;
             autoSave();
             renderPreview();
-            if(selectedTarget !== 'all') selectTarget(selectedTarget);
+            selectTarget(selectedTarget);
         }
-        function localUpdate() { autoSave(); syncLiveDataFromInputs(); renderPreview(); }
-        function syncLiveDataFromInputs() {
-            liveData.pName = document.getElementById('pName').value;
-            liveData.pName2 = document.getElementById('pName2').value;
-            liveData.heads = [];
-            for(let i=1; i<=6; i++) liveData.heads.push({ name: document.getElementById(`hN${i}`).value });
+        function localUpdate() { autoSave(); renderPreview(); }
+        // Ekran anahtarına ait isim kutusu
+        function nameInput(key) {
+            const id = key === 'podium' ? 'pName' : key === 'podium2' ? 'pName2' : 'hN' + key.replace('head', '');
+            return document.getElementById(id);
         }
-        function updateDesignOnly() {
-            const ds = { font: document.getElementById('fontFamily').value, weight: document.getElementById('fontWeight').value, transform: document.getElementById('textTransform').value, offsetY: parseInt(document.getElementById('posY').value), scale: parseInt(document.getElementById('fontSize').value), color: document.getElementById('textColor').value };
-            
-            // DEĞER GÜNCELLEME
-            document.getElementById('val_fontSize').innerText = ds.scale + "px";
-            document.getElementById('val_posY').innerText = ds.offsetY + "px";
-
-            const tg = selectedTarget === 'all' ? Object.keys(liveData.configs) : [selectedTarget];
-            tg.forEach(k => { liveData.configs[k] = { ...ds, bgImage: liveData.configs[k].bgImage }; });
+        // Kutulardaki isimleri yayına alınacak veriye aktarır. liveData yalnızca yayındaki isimleri tutar,
+        // henüz gönderilmemiş isimler kutularda kalır.
+        function syncLiveDataFromInputs(keys = screenKeys) {
+            keys.forEach(key => {
+                const name = nameInput(key).value;
+                // İsim değişince önceki kişinin unvanı ekranda kalmasın
+                if (key === 'podium') {
+                    if (name !== liveData.pName) liveData.pTitle = '';
+                    liveData.pName = name;
+                } else if (key === 'podium2') {
+                    if (name !== liveData.pName2) liveData.pTitle2 = '';
+                    liveData.pName2 = name;
+                } else {
+                    const i = key.replace('head', '') - 1;
+                    if (name !== liveData.heads[i].name) liveData.heads[i] = { name, title: '' };
+                }
+            });
+        }
+        function targetKeys() { return selectedTarget === 'all' ? screenKeys : [selectedTarget]; }
+        // Yalnızca değiştirilen ayarı uygular; ekranların diğer ayarları korunur
+        function updateDesign(prop, value) {
+            targetKeys().forEach(k => { liveData.configs[k][prop] = value; });
+            showDesignValues();
             socket.emit('update-display', liveData); renderPreview();
         }
-        function clearCurrentText() {
-            if(selectedTarget === 'all') { document.getElementById('pName').value = ""; document.getElementById('pName2').value = ""; for(let i=1; i<=6; i++) document.getElementById('hN'+i).value = ""; }
-            else { 
-                if(selectedTarget === 'podium') document.getElementById('pName').value = "";
-                else if(selectedTarget === 'podium2') document.getElementById('pName2').value = "";
-                else document.getElementById('hN'+selectedTarget.replace('head','')).value = "";
-            }
-            localUpdate(); socket.emit('update-display', liveData); showToast("SİLİNDİ");
+        function showDesignValues() {
+            const c = liveData.configs[targetKeys()[0]];
+            document.getElementById('fontFamily').value = c.font; document.getElementById('textTransform').value = c.transform; document.getElementById('textColor').value = c.color; document.getElementById('fontSize').value = c.scale; document.getElementById('posY').value = c.offsetY; document.getElementById('fontWeight').value = c.weight;
+            document.getElementById('val_fontSize').innerText = c.scale + "%";
+            document.getElementById('val_posY').innerText = c.offsetY + "px";
         }
-        function pushTarget(t) { syncLiveDataFromInputs(); socket.emit('update-display', liveData); showToast("GÜNCELLENDİ"); }
+        function clearCurrentText() {
+            const keys = targetKeys();
+            keys.forEach(k => { nameInput(k).value = ""; });
+            localUpdate(); syncLiveDataFromInputs(keys); socket.emit('update-display', liveData); showToast("SİLİNDİ");
+        }
+        function pushTarget(t) { syncLiveDataFromInputs([t]); socket.emit('update-display', liveData); showToast("GÜNCELLENDİ"); }
         function pushAll() { syncLiveDataFromInputs(); socket.emit('update-display', liveData); showToast("TÜMÜ GÜNCELLENDİ"); }
         function renderPreview() {
             const apply = (bid, cid, nid, conf, n, isH) => {
@@ -1088,9 +1043,9 @@
                 c.style.fontFamily = conf.font; c.style.fontWeight = conf.weight; c.style.color = conf.color; c.style.textTransform = conf.transform;
                 c.style.transform = `translateY(${conf.offsetY * (isH ? 0.6 : 0.4)}px) scale(${conf.scale / 100})`;
             };
-            apply('prev_podium', 'pc_podium', 'disp_pName', liveData.configs.podium, liveData.pName, false);
-            apply('prev_podium2', 'pc_podium2', 'disp_pName2', liveData.configs.podium2, liveData.pName2, false);
-            for(let i=1; i<=6; i++) apply(`prev_head${i}`, `pc_head${i}`, `disp_hN${i}`, liveData.configs[`head${i}`], liveData.heads[i-1] ? liveData.heads[i-1].name : "", true);
+            apply('prev_podium', 'pc_podium', 'disp_pName', liveData.configs.podium, nameInput('podium').value, false);
+            apply('prev_podium2', 'pc_podium2', 'disp_pName2', liveData.configs.podium2, nameInput('podium2').value, false);
+            for(let i=1; i<=6; i++) apply(`prev_head${i}`, `pc_head${i}`, `disp_hN${i}`, liveData.configs[`head${i}`], nameInput(`head${i}`).value, true);
         }
         function selectTarget(t) {
             selectedTarget = t; document.querySelectorAll('.prev-podium, .prev-head').forEach(e => e.classList.remove('selected-screen'));
@@ -1098,15 +1053,8 @@
             else {
                 document.getElementById(`prev_${t}`).classList.add('selected-screen');
                 document.getElementById('targetLabel').innerText = t.toUpperCase(); document.getElementById('targetLabel').style.background = "#e74c3c";
-                const c = liveData.configs[t];
-                
-                // DEĞERLERİ YÜKLE
-                document.getElementById('fontFamily').value = c.font; document.getElementById('textTransform').value = c.transform; document.getElementById('textColor').value = c.color; document.getElementById('fontSize').value = c.scale; document.getElementById('posY').value = c.offsetY; document.getElementById('fontWeight').value = c.weight;
-                
-                // EKRANDAKİ SAYILARI GÜNCELLE
-                document.getElementById('val_fontSize').innerText = c.scale + "px";
-                document.getElementById('val_posY').innerText = c.offsetY + "px";
             }
+            showDesignValues();
         }
         function autoSave() {
             const d = { pName: document.getElementById('pName').value, pName2: document.getElementById('pName2').value, heads: [] };
@@ -1117,11 +1065,37 @@
             const s = JSON.parse(localStorage.getItem('savedInputs'));
             if(s) { document.getElementById('pName').value = s.pName||""; document.getElementById('pName2').value = s.pName2||""; if(s.heads) s.heads.forEach((h,i)=>{if(document.getElementById(`hN${i+1}`)) document.getElementById(`hN${i+1}`).value=h.name}); }
         }
-        function uploadBg(){const f=document.getElementById('bgInput').files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const t=selectedTarget==='all'?Object.keys(liveData.configs):[selectedTarget];t.forEach(k=>liveData.configs[k].bgImage=e.target.result);socket.emit('update-display',liveData);renderPreview();};r.readAsDataURL(f);}
-        function clearBg(){const t=selectedTarget==='all'?Object.keys(liveData.configs):[selectedTarget];t.forEach(k=>liveData.configs[k].bgImage="");socket.emit('update-display',liveData);renderPreview();}
-        function showToast(msg){const t=document.getElementById('saveToast');t.innerText="✅ "+msg;t.style.display='block';setTimeout(()=>t.style.display='none',1500);}
-        
-        function getIP() { const i = os.networkInterfaces(); for(const k in i) for(const x of i[k]) if(x.family==='IPv4' && !x.internal) return x.address; return 'localhost'; }
+        async function uploadBg() {
+            const input = document.getElementById('bgInput'), file = input.files[0];
+            if (!file) return;
+            input.value = ""; // aynı dosya yeniden seçilebilsin
+            const keys = targetKeys(); // kayıt sürerken seçim değişse de doğru ekrana gitsin
+            try {
+                const url = await ipcRenderer.invoke('save-background', file.type, await file.arrayBuffer());
+                setBg(keys, url);
+            } catch (err) {
+                console.error(err);
+                alert('Arka plan kaydedilemedi. JPG veya PNG bir resim deneyin.');
+            }
+        }
+        function clearBg() { setBg(targetKeys(), ""); }
+        function setBg(keys, url) {
+            keys.forEach(k => { liveData.configs[k].bgImage = url; });
+            socket.emit('update-display', liveData); renderPreview();
+        }
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('saveToast');
+            t.innerText = "✅ " + msg;
+            t.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.style.display = 'none', 1500);
+        }
+
+        function getIPs() {
+            const ips = Object.values(os.networkInterfaces()).flat().filter(x => x.family === 'IPv4' && !x.internal).map(x => x.address);
+            return ips.length ? ips : ['localhost'];
+        }
     </script>
 </body>
 </html>

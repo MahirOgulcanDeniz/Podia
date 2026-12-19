@@ -1,71 +1,50 @@
-const { app, BrowserWindow, ipcMain } = require('electron'); // ipcMain eklendi
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const express = require('express');
 const http = require('http');
 const socketIo = require('socket.io');
 const path = require('path');
-const fs = require('fs');
+const { Timer } = require('./timer');
+const { saveBackground, migrateEmbeddedBackgrounds } = require('./backgrounds');
+const { JsonStore } = require('./store');
+
+// Uygulama ikinci kez açılırsa yeni kopya kapanır, açık olan pencere öne gelir
+if (!app.requestSingleInstanceLock()) {
+    app.quit();
+    return;
+}
 
 // --- SUNUCU KURULUMU ---
 const expressApp = express();
 const server = http.createServer(expressApp);
-const stateFile = path.join(__dirname, 'lastState.json');
-const programFile = path.join(__dirname, 'program.json');
-let lastState = null;
-let programData = { days: [], activeSessionId: null };
-let stateSaveTimer = null;
-let programSaveTimer = null;
+const stateStore = new JsonStore(path.join(__dirname, 'lastState.json'));
+const programStore = new JsonStore(path.join(__dirname, 'program.json'));
 
-function loadLastState() {
-    try {
-        if (fs.existsSync(stateFile)) {
-            lastState = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
-        }
-    } catch (err) {
-        console.error('Son durum okunamadı:', err.message);
-        lastState = null;
+const STATE_VERSION = 2;
+let lastState = stateStore.load();
+if (lastState && migrateState(lastState)) stateStore.save(lastState);
+
+let programData = programStore.load() || { days: [], activeSessionId: null };
+if (!programData.days) programData.days = [];
+
+// Eski sürümün kayıtlarını günceller, değişiklik olduysa true döner
+function migrateState(state) {
+    let changed = migrateEmbeddedBackgrounds(__dirname, state);
+    if (!state.version) {
+        // Eskiden Kalınlık ayarı çalışmıyor, isimler hep kalın görünüyordu; görünüm aynı kalsın
+        Object.values(state.configs || {}).forEach(conf => { conf.weight = 'bold'; });
+        state.version = STATE_VERSION;
+        changed = true;
     }
+    return changed;
 }
-
-function saveLastState(data) {
-    lastState = data;
-    clearTimeout(stateSaveTimer);
-    stateSaveTimer = setTimeout(() => {
-        fs.writeFile(stateFile, JSON.stringify(lastState), 'utf8', (err) => {
-            if (err) console.error('Son durum kaydedilemedi:', err.message);
-        });
-    }, 200);
-}
-
-loadLastState();
-
-function loadProgram() {
-    try {
-        if (fs.existsSync(programFile)) {
-            programData = JSON.parse(fs.readFileSync(programFile, 'utf8'));
-            if (!programData.days) programData.days = [];
-        }
-    } catch (err) {
-        console.error('Program okunamadı:', err.message);
-        programData = { days: [], activeSessionId: null };
-    }
-}
-
-function saveProgram(data) {
-    programData = data;
-    clearTimeout(programSaveTimer);
-    programSaveTimer = setTimeout(() => {
-        fs.writeFile(programFile, JSON.stringify(programData), 'utf8', (err) => {
-            if (err) console.error('Program kaydedilemedi:', err.message);
-        });
-    }, 200);
-}
-
-loadProgram();
 
 // Limitleri artır
 const io = socketIo(server, {
     maxHttpBufferSize: 1e8 // 100 MB
 });
+
+// Ortak sayaç
+const timer = new Timer((snapshot) => io.emit('timer-update', snapshot));
 
 // Dosyaları sun
 expressApp.use(express.static(__dirname));
@@ -77,33 +56,40 @@ io.on('connection', (socket) => {
         socket.emit('update-display', lastState);
     }
     socket.emit('program-load', programData);
+    socket.emit('timer-update', timer.snapshot());
 
     // Ekran Güncellemeleri
     socket.on('update-display', (data) => {
-        saveLastState(data);
+        lastState = { ...data, version: STATE_VERSION };
+        stateStore.save(lastState);
         io.emit('update-display', data);
     });
 
-    // Sayaç Sinyalleri (Timer)
-    socket.on('timer-update', (data) => {
-        io.emit('timer-update', data);
-    });
+    // Sayaç komutları: start, continue, stop, clear
+    socket.on('timer-command', (data) => timer.command(data));
 
     // Program kaydet/yükle
     socket.on('program-save', (data) => {
-        saveProgram(data);
-        io.emit('program-load', programData);
+        programData = data;
+        programStore.save(programData);
+        // Gönderen panelde zaten güncel; geri göndermek o sırada yazılanı ezerdi
+        socket.broadcast.emit('program-load', programData);
     });
 });
 
 const PORT = 3000;
+server.on('error', (err) => {
+    dialog.showErrorBox('Sunucu başlatılamadı', err.code === 'EADDRINUSE'
+        ? `${PORT} portunu başka bir program kullanıyor. O programı kapatıp yeniden deneyin.`
+        : err.message);
+    app.quit();
+});
 server.listen(PORT, '0.0.0.0', () => {
     console.log(`Sunucu çalışıyor: http://localhost:${PORT}`);
 });
 
 // --- ELECTRON PENCERE AYARLARI ---
 let mainWindow;
-let timerWindow; // Sayaç penceresi değişkeni
 
 app.on('ready', () => {
     // Ana Kontrol Penceresi
@@ -121,29 +107,18 @@ app.on('ready', () => {
     mainWindow.setMenuBarVisibility(false);
 });
 
-// Sayaç Penceresini Açma Emri Gelirse
-ipcMain.on('open-timer-window', () => {
-    if (timerWindow) {
-        timerWindow.focus(); // Zaten açıksa öne getir
-        return;
-    }
+// Panelden seçilen arka planı dosyaya kaydeder, adresini döndürür
+ipcMain.handle('save-background', (event, mimeType, bytes) => saveBackground(__dirname, mimeType, bytes));
 
-    timerWindow = new BrowserWindow({
-        width: 600,
-        height: 500,
-        title: "SAYAÇ KONTROL",
-        webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false
-        }
-    });
+app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+});
 
-    timerWindow.loadURL(`http://localhost:${PORT}/timer.html`);
-    timerWindow.setMenuBarVisibility(false);
-
-    timerWindow.on('closed', () => {
-        timerWindow = null;
-    });
+app.on('will-quit', () => {
+    stateStore.flush();
+    programStore.flush();
 });
 
 app.on('window-all-closed', () => {

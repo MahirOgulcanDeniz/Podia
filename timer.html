@@ -44,84 +44,24 @@
             <span>Süre (Dk):</span>
             <input type="number" id="minutesInput" value="10">
         </div>
-        <button class="btn-start" onclick="startTimer()">BAŞLAT</button>
-        <button class="btn-cont" onclick="continueTimer()">DEVAM ET</button>
-        <button class="btn-stop" onclick="stopTimer()">DURDUR</button>
-        <button class="btn-clear" onclick="clearTimer()">TEMİZLE</button>
+        <button class="btn-start" onclick="sendTimer('start')">BAŞLAT</button>
+        <button class="btn-cont" onclick="sendTimer('continue')">DEVAM ET</button>
+        <button class="btn-stop" onclick="sendTimer('stop')">DURDUR</button>
+        <button class="btn-clear" onclick="sendTimer('clear')">TEMİZLE</button>
     </div>
 
     <script>
         const socket = io();
-        let timerInterval;
-        let totalSeconds = 0;
-        let isRunning = false;
 
-        function updatePreview(text, color = 'white') {
+        function sendTimer(action) {
+            socket.emit('timer-command', { action, minutes: document.getElementById('minutesInput').value });
+        }
+
+        socket.on('timer-update', (data) => {
             const el = document.getElementById('preview');
-            el.innerText = text;
-            el.style.color = color;
-        }
-
-        function broadcast(action, text, color) {
-            socket.emit('timer-update', { action, text, color });
-        }
-
-        function formatTime(sec) {
-            const m = Math.floor(sec / 60).toString().padStart(2, '0');
-            const s = (sec % 60).toString().padStart(2, '0');
-            return `${m}:${s}`;
-        }
-
-        function startTimer() {
-            clearInterval(timerInterval);
-            const mins = parseInt(document.getElementById('minutesInput').value) || 0;
-            totalSeconds = mins * 60;
-            isRunning = true;
-            runLoop();
-        }
-
-        function continueTimer() {
-            if (!isRunning && totalSeconds > 0) {
-                isRunning = true;
-                runLoop();
-            }
-        }
-
-        function stopTimer() {
-            isRunning = false;
-            clearInterval(timerInterval);
-        }
-
-        function clearTimer() {
-            stopTimer();
-            totalSeconds = 0;
-            updatePreview("00:00", "white");
-            broadcast('hide', '', '');
-        }
-
-        function runLoop() {
-            // İlk anı hemen gönder
-            let color = totalSeconds <= 60 ? 'red' : 'white';
-            updatePreview(formatTime(totalSeconds), color);
-            broadcast('show', formatTime(totalSeconds), color);
-
-            timerInterval = setInterval(() => {
-                if (totalSeconds > 0) {
-                    totalSeconds--;
-                    color = totalSeconds <= 60 ? '#ff5252' : 'white';
-                    
-                    // Son 10 saniye yanıp sönme efekti için renk değişimi yapılabilir ama şimdilik sabit kırmızı
-                    if(totalSeconds < 10 && totalSeconds % 2 === 0) color = "yellow";
-
-                    const txt = formatTime(totalSeconds);
-                    updatePreview(txt, color);
-                    broadcast('show', txt, color);
-                } else {
-                    stopTimer();
-                    broadcast('show', "00:00", "red"); // Süre bitti
-                }
-            }, 1000);
-        }
+            el.innerText = data.text;
+            el.style.color = data.color;
+        });
     </script>
 </body>
 </html>

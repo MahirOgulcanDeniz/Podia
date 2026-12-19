@@ -1,4 +1,5 @@
 node_modules/
-RejiSistemi-win32-x64/
+RejiSistemi-win32-x64*/
 .agents/
 lastState.json
+backgrounds/

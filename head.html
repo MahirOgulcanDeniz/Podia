@@ -22,8 +22,8 @@
 <body>
 
     <div class="content" id="container">
-        <div id="n" style="font-size:70px;font-weight:bold;">...</div>
-        <div id="t" style="font-size:30px;margin-top:15px;text-transform:uppercase;">...</div>
+        <div id="n" style="font-size:70px;">...</div>
+        <div id="t" style="font-size:30px;font-weight:normal;margin-top:15px;text-transform:uppercase;">...</div>
     </div>
 
     <div id="timer-overlay"><div id="timer-text">00:00</div></div>
@@ -31,19 +31,18 @@
     <script>
         const socket=io(); 
         const id=new URLSearchParams(window.location.search).get('id')||1;
-        let currentBg = "";
 
         // MEVCUT İSİM GÜNCELLEME KODUN
         socket.on('update-display', (data) => {
             const d = data.heads[id-1]||{name:"",title:""};
             document.getElementById('n').innerText=d.name; 
-            // document.getElementById('t').innerText=d.title; // Title kullanmadığın için gerekirse açabilirsin
+            document.getElementById('t').innerText=d.title||"";
             
             const cf = data.configs['head'+id];
             if(cf) {
                 const b=document.body, c=document.getElementById('container');
                 c.style.fontFamily=cf.font; c.style.fontWeight=cf.weight; c.style.color=cf.color; 
-                if(document.getElementById('t')) document.getElementById('t').style.color=cf.color;
+                document.getElementById('t').style.color=cf.color;
                 
                 c.style.textShadow = cf.color==='black'?'none':'3px 3px 15px rgba(0,0,0,0.9)';
                 
@@ -52,9 +51,7 @@
 
                 c.style.transform=`translateY(${cf.offsetY}px) scale(${cf.scale/100})`;
                 
-                if(cf.bgImage) { currentBg = cf.bgImage; b.style.backgroundImage=`url('${currentBg}')`; }
-                else if(currentBg) { b.style.backgroundImage=`url('${currentBg}')`; }
-                else { b.style.backgroundImage='none'; }
+                b.style.backgroundImage = cf.bgImage ? `url('${cf.bgImage}')` : 'none';
             }
         });
 
